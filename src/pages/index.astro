@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import HeroSection from '../components/HeroSection.astro';
+import Banner from '../components/Banner.astro';
+import ProductCatalog from '../components/ProductCatalog.astro';
+import PodcastSection from '../components/PodcastSection.astro';
+import ConnectSection from '../components/ConnectSection.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../config/site';
+import { productSettings } from '../data/products';
+import { podcastSettings } from '../data/podcasts';
+
+const baseUrl = Astro.site ?? new URL(siteConfig.siteUrl);
+
+const structuredData = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'Organization',
+		name: siteConfig.brand.fullName,
+		url: baseUrl.href,
+		email: siteConfig.socials.email.handle,
+		sameAs: [
+			siteConfig.socials.instagram.url,
+			siteConfig.socials.youtube.url,
+			siteConfig.socials.tiktok.url,
+			siteConfig.socials.shopee.url,
+		],
+		contactPoint: {
+			'@type': 'ContactPoint',
+			telephone: `+${siteConfig.contact.whatsappNumber.replace(/\D/g, '')}`,
+			contactType: 'customer service',
+			availableLanguage: 'Indonesian',
+		},
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: siteConfig.brand.fullName,
+		url: baseUrl.href,
+		potentialAction: {
+			'@type': 'SearchAction',
+			target: `${new URL('/produk', baseUrl).href}?q={search_term_string}`,
+			'query-input': 'required name=search_term_string',
+		},
+	},
+];
+---
+
+<Layout
+	title={siteConfig.seo.home.title}
+	description={siteConfig.seo.home.description}
+	preconnectOrigins={['https://i.ytimg.com']}
+	structuredData={structuredData}
+>
+	<Navbar />
+	<main id="main-content">
+		<HeroSection />
+		<Banner />
+		<ProductCatalog limit={productSettings.homeLimit} showViewAll={true} />
+		<PodcastSection limit={podcastSettings.homeLimit} showViewAll={true} />
+		<ConnectSection id="sosmed" />
+	</main>
+	<Footer id="footer" />
+</Layout>

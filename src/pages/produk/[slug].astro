@@ -1,0 +1,733 @@
+---
+import { getImage } from 'astro:assets';
+import CaretRight from 'phosphor-astro/CaretRight.astro';
+import CaretLeft from 'phosphor-astro/CaretLeft.astro';
+import WhatsappLogo from 'phosphor-astro/WhatsappLogo.astro';
+import shopeeLogo from '../../assets/Shopee.svg';
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import { siteConfig } from '../../config/site';
+import { products, formatRupiah, productSettings, type Product } from '../../data/products';
+
+export function getStaticPaths() {
+	return products.map((product) => ({
+		params: { slug: product.slug },
+		props: { product },
+	}));
+}
+
+interface Props {
+	product: Product;
+}
+
+const { product } = Astro.props;
+
+const optimizedMainImages = await Promise.all(
+	product.gallery.map((img) => getImage({ src: img, width: 900, format: 'webp' })),
+);
+
+const optimizedThumbImages = await Promise.all(
+	product.gallery.map((img) => getImage({ src: img, width: 160, format: 'webp' })),
+);
+
+const hasGallerySlider = product.gallery.length > 1;
+const hasVariants = Boolean(product.variants && product.variants.length > 0);
+
+const baseUrl = Astro.site ?? new URL(siteConfig.siteUrl);
+const productUrl = new URL(product.href, baseUrl).href;
+const primaryImageUrl = new URL(optimizedMainImages[0].src, baseUrl).href;
+
+const structuredData = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'Product',
+		name: product.name,
+		image: optimizedMainImages.map((img) => new URL(img.src, baseUrl).href),
+		description: product.detailDescription,
+		brand: {
+			'@type': 'Brand',
+			name: siteConfig.brand.fullName,
+		},
+		offers: {
+			'@type': 'Offer',
+			price: String(product.price),
+			priceCurrency: 'IDR',
+			availability: 'https://schema.org/InStock',
+			url: productUrl,
+		},
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', baseUrl).href },
+			{ '@type': 'ListItem', position: 2, name: 'Produk', item: new URL('/produk', baseUrl).href },
+			{ '@type': 'ListItem', position: 3, name: product.name, item: productUrl },
+		],
+	},
+];
+---
+
+<Layout
+	title={`${product.name} — ${siteConfig.brand.fullName}`}
+	description={product.description}
+	ogType="product"
+	ogImage={primaryImageUrl}
+	structuredData={structuredData}
+>
+	<Navbar />
+
+	<main id="main-content" class="detail-page">
+		<div class="detail-container">
+			<!-- Breadcrumb -->
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<a href="/" class="breadcrumb__link">HOME</a>
+				<span class="breadcrumb__sep" aria-hidden="true">
+					<CaretRight width={12} height={12} />
+				</span>
+				<a href="/produk" class="breadcrumb__link">PRODUK</a>
+				<span class="breadcrumb__sep" aria-hidden="true">
+					<CaretRight width={12} height={12} />
+				</span>
+				<span class="breadcrumb__current" aria-current="page">
+					{product.name}
+				</span>
+			</nav>
+
+			<div class="detail-grid">
+				<!-- Left Column: Shopee-Style Gallery Slider -->
+				<div class="gallery">
+					<div class="gallery__stage" id="gallery-stage">
+						<img
+							id="gallery-main-img"
+							src={optimizedMainImages[0].src}
+							width={optimizedMainImages[0].attributes.width}
+							height={optimizedMainImages[0].attributes.height}
+							alt={`${product.name} - Foto 1`}
+							class="gallery__main-img"
+							loading="eager"
+							fetchpriority="high"
+							decoding="sync"
+						/>
+
+						{
+							hasGallerySlider && (
+								<>
+									<button
+										type="button"
+										id="gallery-prev"
+										class="gallery__arrow gallery__arrow--prev"
+										aria-label="Foto sebelumnya"
+									>
+										<CaretLeft width={20} height={20} aria-hidden="true" />
+									</button>
+									<button
+										type="button"
+										id="gallery-next"
+										class="gallery__arrow gallery__arrow--next"
+										aria-label="Foto berikutnya"
+									>
+										<CaretRight width={20} height={20} aria-hidden="true" />
+									</button>
+									<span class="gallery__counter" id="gallery-counter">
+										1 / {product.gallery.length}
+									</span>
+								</>
+							)
+						}
+					</div>
+
+					{
+						hasGallerySlider && (
+							<div class="gallery__thumbs" role="group" aria-label="Galeri foto produk">
+								{optimizedThumbImages.map((thumb, idx) => (
+									<button
+										type="button"
+										class="gallery__thumb"
+										data-index={idx}
+										data-src={optimizedMainImages[idx].src}
+										data-alt={`${product.name} - Foto ${idx + 1}`}
+										aria-pressed={idx === 0 ? 'true' : 'false'}
+										aria-label={`Lihat foto ${idx + 1} dari ${product.name}`}
+									>
+										<img
+											src={thumb.src}
+											width={thumb.attributes.width}
+											height={thumb.attributes.height}
+											alt={`${product.name} thumbnail ${idx + 1}`}
+											loading={idx === 0 ? 'eager' : 'lazy'}
+											decoding="async"
+										/>
+									</button>
+								))}
+							</div>
+						)
+					}
+				</div>
+
+				<!-- Right Column: Product Information -->
+				<div class="detail-info">
+					<h1 class="detail__title">{product.name}</h1>
+
+					<p class="detail__price">{formatRupiah(product.price)}</p>
+
+					<hr class="detail__divider" />
+
+					<section class="detail__section" aria-labelledby="desc-heading">
+						<h2 id="desc-heading" class="detail__label">Description:</h2>
+						<p class="detail__description">{product.detailDescription}</p>
+					</section>
+
+					{
+						hasVariants && (
+							<section class="detail__section" aria-labelledby="variant-heading">
+								<h2 id="variant-heading" class="detail__label">
+									Variant:
+								</h2>
+								<div class="variant-list" aria-label="Varian produk">
+									{product.variants!.map((variant, idx) => (
+										<>
+											{idx > 0 && (
+												<span class="variant-sep" aria-hidden="true">
+													|
+												</span>
+											)}
+											<span class="variant-item">{variant}</span>
+										</>
+									))}
+								</div>
+							</section>
+						)
+					}
+
+					<div id="detail-actions" class="detail__actions" data-at-bottom="false">
+						<a
+							href={product.shopeeUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							id="add-to-cart-btn"
+							class="cta-btn cta-btn--primary"
+						>
+							<img
+								src={shopeeLogo.src}
+								alt=""
+								width={19}
+								height={21}
+								class="cta-btn__shopee-icon"
+								aria-hidden="true"
+							/>
+							<span id="add-to-cart-label">{productSettings.shopeeButtonLabel}</span>
+						</a>
+
+						<a
+							id="checkout-btn"
+							href={product.whatsappHref}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="cta-btn cta-btn--secondary"
+							aria-label={`Chat WhatsApp tentang ${product.name}`}
+						>
+							<span class="cta-btn__wa-icon" aria-hidden="true">
+								<WhatsappLogo width={20} height={20} />
+							</span>
+							<span class="cta-btn__wa-text">{productSettings.whatsappButtonLabel}</span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+</Layout>
+
+<script>
+	const mainImg = document.getElementById('gallery-main-img') as HTMLImageElement | null;
+	const galleryStage = document.getElementById('gallery-stage');
+	const prevBtn = document.getElementById('gallery-prev');
+	const nextBtn = document.getElementById('gallery-next');
+	const counterEl = document.getElementById('gallery-counter');
+	const thumbBtns = Array.from(
+		document.querySelectorAll<HTMLButtonElement>('.gallery__thumb'),
+	);
+
+	let activeIndex = 0;
+
+	const setSlide = (nextIdx: number) => {
+		if (!mainImg || thumbBtns.length === 0) return;
+		const total = thumbBtns.length;
+		const normalized = ((nextIdx % total) + total) % total;
+		const targetThumb = thumbBtns[normalized];
+		const src = targetThumb.dataset.src;
+		const alt = targetThumb.dataset.alt;
+
+		if (src) mainImg.src = src;
+		if (alt) mainImg.alt = alt;
+
+		thumbBtns.forEach((btn, idx) => {
+			btn.setAttribute('aria-pressed', idx === normalized ? 'true' : 'false');
+		});
+
+		if (counterEl) {
+			counterEl.textContent = `${normalized + 1} / ${total}`;
+		}
+
+		activeIndex = normalized;
+	};
+
+	thumbBtns.forEach((btn, idx) => {
+		btn.addEventListener('click', () => setSlide(idx));
+		btn.addEventListener('mouseenter', () => setSlide(idx));
+	});
+
+	prevBtn?.addEventListener('click', () => setSlide(activeIndex - 1));
+	nextBtn?.addEventListener('click', () => setSlide(activeIndex + 1));
+
+	// Touch swipe support on mobile gallery stage
+	if (galleryStage && thumbBtns.length > 1) {
+		let touchStartX = 0;
+		galleryStage.addEventListener(
+			'touchstart',
+			(event) => {
+				touchStartX = event.changedTouches[0]?.clientX ?? 0;
+			},
+			{ passive: true },
+		);
+
+		galleryStage.addEventListener(
+			'touchend',
+			(event) => {
+				const touchEndX = event.changedTouches[0]?.clientX ?? 0;
+				const diff = touchStartX - touchEndX;
+				if (Math.abs(diff) > 36) {
+					setSlide(diff > 0 ? activeIndex + 1 : activeIndex - 1);
+				}
+			},
+			{ passive: true },
+		);
+	}
+
+	// Sticky mobile action bar: remove top hairline when scrolled to bottom
+	const actionsBar = document.getElementById('detail-actions');
+	const mobileQuery = window.matchMedia('(max-width: 899px)');
+	let bottomCheckRaf = 0;
+
+	function updateBottomState() {
+		bottomCheckRaf = 0;
+		if (!actionsBar) return;
+		if (!mobileQuery.matches) {
+			actionsBar.dataset.atBottom = 'false';
+			return;
+		}
+		const doc = document.documentElement;
+		const atBottom =
+			doc.scrollHeight <= window.innerHeight + 2 ||
+			window.scrollY + window.innerHeight >= doc.scrollHeight - 2;
+		actionsBar.dataset.atBottom = atBottom ? 'true' : 'false';
+	}
+
+	function scheduleBottomCheck() {
+		if (bottomCheckRaf) return;
+		bottomCheckRaf = window.requestAnimationFrame(updateBottomState);
+	}
+
+	updateBottomState();
+	window.addEventListener('scroll', scheduleBottomCheck, { passive: true });
+	window.addEventListener('resize', scheduleBottomCheck, { passive: true });
+</script>
+
+<style>
+	.detail-page {
+		padding: 112px 24px 88px;
+		background-color: #ffffff;
+	}
+
+	.detail-container {
+		max-width: 1140px;
+		width: 100%;
+		margin: 0 auto;
+	}
+
+	/* Breadcrumb */
+	.breadcrumb {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 28px;
+		font-size: 0.74rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #64748b;
+	}
+
+	.breadcrumb__link {
+		color: #64748b;
+		text-decoration: none;
+		transition: color 0.18s ease;
+	}
+
+	.breadcrumb__link:hover,
+	.breadcrumb__link:focus-visible {
+		color: var(--color-navy);
+	}
+
+	.breadcrumb__sep {
+		display: inline-flex;
+		align-items: center;
+		color: #94a3b8;
+	}
+
+	.breadcrumb__current {
+		color: var(--color-navy);
+		font-weight: 700;
+	}
+
+	/* 2-Column Product Detail Grid */
+	.detail-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+		gap: 56px;
+		align-items: start;
+	}
+
+	/* Left Column: Shopee-Style Gallery */
+	.gallery {
+		min-width: 0;
+	}
+
+	.gallery__stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 1 / 1;
+		background-color: #f3f4f6;
+		border-radius: 14px;
+		overflow: hidden;
+		border: 1px solid #eef2f6;
+	}
+
+	.gallery__main-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.gallery__arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 38px;
+		height: 38px;
+		border-radius: 9999px;
+		border: 0;
+		background-color: rgba(15, 23, 42, 0.48);
+		color: #ffffff;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			transform 0.18s ease;
+	}
+
+	.gallery__arrow:hover {
+		background-color: rgba(15, 23, 42, 0.78);
+	}
+
+	.gallery__arrow:focus-visible {
+		outline: 2px solid #fcaf17;
+		outline-offset: 2px;
+	}
+
+	.gallery__arrow--prev {
+		left: 12px;
+	}
+
+	.gallery__arrow--next {
+		right: 12px;
+	}
+
+	.gallery__counter {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		padding: 4px 10px;
+		border-radius: 9999px;
+		background-color: rgba(15, 23, 42, 0.65);
+		color: #ffffff;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
+	.gallery__thumbs {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 10px;
+		margin-top: 12px;
+	}
+
+	.gallery__thumb {
+		padding: 0;
+		border: 2px solid transparent;
+		border-radius: 10px;
+		background-color: #f3f4f6;
+		aspect-ratio: 1 / 1;
+		overflow: hidden;
+		cursor: pointer;
+		transition:
+			border-color 0.18s ease,
+			transform 0.18s ease,
+			opacity 0.18s ease;
+		opacity: 0.78;
+	}
+
+	.gallery__thumb:hover {
+		opacity: 1;
+	}
+
+	.gallery__thumb[aria-pressed='true'] {
+		border-color: #ea580c;
+		opacity: 1;
+	}
+
+	.gallery__thumb:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.gallery__thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	/* Right Column: Info, Description, Variant, Stacked CTAs */
+	.detail-info {
+		min-width: 0;
+	}
+
+	.detail__title {
+		font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+		color: var(--color-navy);
+		margin-bottom: 12px;
+	}
+
+	.detail__price {
+		font-size: 1.4rem;
+		font-weight: 600;
+		color: var(--color-navy);
+		letter-spacing: -0.02em;
+	}
+
+	.detail__divider {
+		border: 0;
+		border-top: 1px dashed #e2e8f0;
+		margin: 22px 0;
+	}
+
+	.detail__section + .detail__section {
+		margin-top: 22px;
+	}
+
+	/* Shared heading typography for Description: and Variant: */
+	.detail__label {
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: var(--color-navy);
+		margin-bottom: 8px;
+	}
+
+	.detail__description {
+		font-size: 0.95rem;
+		line-height: 1.72;
+		color: #475569;
+	}
+
+	/* Plain Variant Text Options (Bulat | Lonjong | Kotak) */
+	.variant-list {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		font-size: 0.95rem;
+		font-weight: 400;
+		color: #64748b;
+	}
+
+	.variant-sep {
+		color: #cbd5e1;
+		user-select: none;
+	}
+
+	.variant-item {
+		color: #64748b;
+		font-size: 0.95rem;
+		font-weight: 400;
+	}
+
+	/* Stacked Full-Width CTA Buttons */
+	.detail__actions {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		width: 100%;
+		margin-top: 28px;
+	}
+
+	.cta-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: 100%;
+		height: 50px;
+		padding: 0 24px;
+		border-radius: 10px;
+		font-family: inherit;
+		font-size: 0.95rem;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			transform 0.16s ease;
+	}
+
+	.cta-btn:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+
+	.cta-btn--primary {
+		border: 0;
+		background-color: #EE4D2D;
+		color: #ffffff;
+	}
+
+	.cta-btn--primary:hover {
+		background-color: #c53a1e;
+		transform: translateY(-1px);
+	}
+
+	.cta-btn--secondary {
+		border: 1.5px solid #cbd5e1;
+		background-color: #ffffff;
+		color: #111827;
+	}
+
+	.cta-btn--secondary:hover {
+		border-color: #111827;
+		background-color: #f8fafc;
+		transform: translateY(-1px);
+	}
+
+	.cta-btn__shopee-icon {
+		display: block;
+		width: auto;
+		height: 21px;
+		flex-shrink: 0;
+		filter: brightness(0) invert(1);
+	}
+
+	.cta-btn__wa-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	.cta-btn__wa-icon :global(svg) {
+		width: 20px;
+		height: 20px;
+	}
+
+	@media (max-width: 899px) {
+		.detail-page {
+			padding: 96px 16px 0;
+		}
+
+		.detail-grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 32px;
+		}
+
+		.detail__actions {
+			position: sticky;
+			bottom: 0;
+			z-index: 20;
+			flex-direction: row;
+			align-items: center;
+			gap: 10px;
+			width: auto;
+			margin: 28px -16px 0;
+			padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+			background-color: #ffffff;
+			border-top: 1px solid #e2e8f0;
+			transition: border-color 0.2s ease;
+		}
+
+		.detail__actions[data-at-bottom='true'] {
+			border-top-color: transparent;
+			box-shadow: none;
+		}
+
+		.cta-btn--secondary {
+			order: 1;
+			width: 50px;
+			min-width: 50px;
+			height: 50px;
+			padding: 0;
+			border: 1.5px solid #94a3b8;
+			border-radius: 12px;
+			color: #64748b;
+		}
+
+		.cta-btn--secondary:hover {
+			border-color: #475569;
+			color: #334155;
+			transform: none;
+		}
+
+		.cta-btn__wa-icon :global(svg) {
+			width: 24px;
+			height: 24px;
+		}
+
+		.cta-btn__shopee-icon {
+			height: 22px;
+		}
+
+		.cta-btn__wa-text {
+			display: none;
+		}
+
+		.cta-btn--primary {
+			order: 2;
+			flex: 1;
+			width: auto;
+			height: 50px;
+			border-radius: 12px;
+			font-size: 1rem;
+		}
+
+		.cta-btn--primary:hover {
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gallery__arrow,
+		.gallery__thumb,
+		.detail__actions,
+		.cta-btn,
+		.breadcrumb__link {
+			transition: none;
+		}
+	}
+</style>

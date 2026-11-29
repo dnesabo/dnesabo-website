@@ -1,0 +1,720 @@
+---
+import PlayFill from 'phosphor-astro/PlayFill.astro';
+import UsersThree from 'phosphor-astro/UsersThree.astro';
+import YoutubeLogo from 'phosphor-astro/YoutubeLogo.astro';
+import ArrowUpRight from 'phosphor-astro/ArrowUpRight.astro';
+import Waveform from 'phosphor-astro/Waveform.astro';
+import { podcasts, podcastSettings } from '../data/podcasts';
+
+interface Props {
+	eyebrow?: string;
+	titleLines?: string[];
+	subtitle?: string;
+	toolbarLabel?: string;
+	limit?: number;
+	showViewAll?: boolean;
+	viewAllHref?: string;
+	headingTag?: 'h1' | 'h2';
+}
+
+const {
+	eyebrow = podcastSettings.eyebrow,
+	titleLines = podcastSettings.titleLines,
+	subtitle = podcastSettings.subtitle,
+	toolbarLabel = podcastSettings.toolbarLabel,
+	limit,
+	showViewAll = false,
+	viewAllHref = '/podcast',
+	headingTag = 'h2',
+} = Astro.props;
+
+const HeadingTag = headingTag;
+const CardHeadingTag = headingTag === 'h1' ? 'h2' : 'h3';
+const displayedPodcasts = typeof limit === 'number' ? podcasts.slice(0, limit) : podcasts;
+---
+
+<section id="Podcast" class="podcast" aria-labelledby="podcast-title">
+	<div class="podcast__container">
+		<!-- Section Header (matching ProductCatalog style) -->
+		<header class="podcast__header">
+			<div class="podcast__eyebrow">
+				<span class="podcast__eyebrow-line" aria-hidden="true"></span>
+				<span>{eyebrow}</span>
+			</div>
+
+			<HeadingTag id="podcast-title" class="podcast__title">
+				{
+					titleLines.map((line, index) => (
+						<>
+							{line}
+							{index < titleLines.length - 1 && <br />}
+						</>
+					))
+				}
+			</HeadingTag>
+
+			<p class="podcast__subtitle">{subtitle}</p>
+		</header>
+
+		<!-- Toolbar with "View All" link -->
+		<div class="podcast__toolbar">
+			<span class="podcast__toolbar-label">{toolbarLabel}</span>
+			<span class="podcast__toolbar-line" aria-hidden="true"></span>
+
+			{
+				showViewAll && (
+					<a href={viewAllHref} class="podcast__view-all">
+						{podcastSettings.viewAllLabel}
+					</a>
+				)
+			}
+		</div>
+
+		<!-- Studio Podcast Card Grid -->
+		<div class="podcast__grid">
+			{
+				displayedPodcasts.map((episode, idx) => {
+					const isHqThumb = episode.thumbnailUrl.endsWith('/hqdefault.jpg');
+					return (
+						<article
+							class="podcast-card"
+							data-playing="false"
+							data-embed-url={episode.embedUrl}
+							data-iframe-title={episode.iframeTitle}
+							data-idle-label={podcastSettings.playButtonLabel}
+						>
+							<!-- 16:9 Click-to-Play Media Stage -->
+							<div class="podcast-card__media">
+								<button
+									type="button"
+									class="podcast-card__poster"
+									aria-label={`Putar ${episode.episodeLabel}: ${episode.title}`}
+								>
+									<img
+										src={episode.thumbnailUrl}
+										data-fallback={episode.fallbackThumbnailUrl}
+										alt={episode.iframeTitle}
+										width={isHqThumb ? 480 : 1280}
+										height={isHqThumb ? 360 : 720}
+										loading={idx === 0 && !showViewAll ? 'eager' : 'lazy'}
+										fetchpriority={idx === 0 && !showViewAll ? 'high' : undefined}
+										decoding="async"
+										class:list={['podcast-card__thumb', { 'is-hq-crop': isHqThumb }]}
+									/>
+									<span class="podcast-card__scrim" aria-hidden="true" />
+
+									<span class="podcast-card__play-ring" aria-hidden="true">
+										<span class="podcast-card__play-circle">
+											<PlayFill width={22} height={22} />
+										</span>
+									</span>
+								</button>
+
+								<div class="podcast-card__embed" hidden />
+							</div>
+
+							<!-- Editorial Card Body -->
+							<div class="podcast-card__body">
+								<div class="podcast-card__eyebrow">
+									<Waveform width={15} height={15} aria-hidden="true" />
+									<span>{episode.episodeLabel}</span>
+								</div>
+
+								<CardHeadingTag class="podcast-card__title">{episode.title}</CardHeadingTag>
+
+								<div class="podcast-card__guest">
+									<UsersThree width={15} height={15} aria-hidden="true" />
+									<span>{episode.guest}</span>
+								</div>
+
+								<p class="podcast-card__summary">{episode.summary}</p>
+
+								<div class="podcast-card__footer">
+									<button type="button" class="podcast-card__play-btn">
+										<span class="play-btn__icon-idle" aria-hidden="true">
+											<PlayFill width={14} height={14} />
+										</span>
+										<span class="play-btn__eq" aria-hidden="true">
+											<span />
+											<span />
+											<span />
+										</span>
+										<span class="play-btn__label">{podcastSettings.playButtonLabel}</span>
+									</button>
+
+									<a
+										href={episode.watchUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="podcast-card__yt-link"
+										aria-label={`Tonton ${episode.title} di YouTube`}
+									>
+										<YoutubeLogo width={17} height={17} aria-hidden="true" />
+										<span>{podcastSettings.youtubeButtonLabel}</span>
+										<ArrowUpRight width={13} height={13} aria-hidden="true" />
+									</a>
+								</div>
+							</div>
+						</article>
+					);
+				})
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	const podcastCards = Array.from(document.querySelectorAll<HTMLElement>('.podcast-card'));
+
+	// Smart fallback from maxresdefault.jpg to hqdefault.jpg if maxres does not exist (120x90 grey placeholder)
+	const applyThumbFallback = (img: HTMLImageElement) => {
+		const fallback = img.dataset.fallback;
+		if (!fallback || img.dataset.fallbackApplied === 'true') return;
+		img.dataset.fallbackApplied = 'true';
+		img.classList.add('is-hq-crop');
+		img.src = fallback;
+	};
+
+	document.querySelectorAll<HTMLImageElement>('.podcast-card__thumb').forEach((img) => {
+		const verifySize = () => {
+			if (img.naturalWidth > 0 && img.naturalWidth <= 120) {
+				applyThumbFallback(img);
+			}
+		};
+
+		img.addEventListener('load', verifySize);
+		img.addEventListener('error', () => applyThumbFallback(img));
+		if (img.complete) verifySize();
+	});
+
+	const stopCard = (card: HTMLElement) => {
+		const poster = card.querySelector<HTMLButtonElement>('.podcast-card__poster');
+		const embed = card.querySelector<HTMLElement>('.podcast-card__embed');
+		const label = card.querySelector<HTMLElement>('.play-btn__label');
+
+		card.dataset.playing = 'false';
+		if (embed) {
+			embed.replaceChildren();
+			embed.hidden = true;
+		}
+		if (poster) {
+			poster.hidden = false;
+		}
+		if (label) {
+			label.textContent = card.dataset.idleLabel || 'Putar Episode';
+		}
+	};
+
+	const playCard = (card: HTMLElement) => {
+		const embedUrl = card.dataset.embedUrl;
+		const iframeTitle = card.dataset.iframeTitle ?? 'Dnesabo Podcast Video';
+		const poster = card.querySelector<HTMLButtonElement>('.podcast-card__poster');
+		const embed = card.querySelector<HTMLElement>('.podcast-card__embed');
+		const label = card.querySelector<HTMLElement>('.play-btn__label');
+
+		if (!embedUrl || !embed) return;
+
+		// Ensure only one episode plays at a time
+		podcastCards.forEach((other) => {
+			if (other !== card && other.dataset.playing === 'true') {
+				stopCard(other);
+			}
+		});
+
+		const sep = embedUrl.includes('?') ? '&' : '?';
+		const iframe = document.createElement('iframe');
+		iframe.src = `${embedUrl}${sep}autoplay=1&rel=0`;
+		iframe.title = iframeTitle;
+		iframe.allow =
+			'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+		iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+		iframe.allowFullscreen = true;
+
+		embed.replaceChildren(iframe);
+		embed.hidden = false;
+		if (poster) poster.hidden = true;
+		card.dataset.playing = 'true';
+		if (label) label.textContent = 'Sedang Diputar';
+	};
+
+	podcastCards.forEach((card) => {
+		const posterBtn = card.querySelector<HTMLButtonElement>('.podcast-card__poster');
+		const playBtn = card.querySelector<HTMLButtonElement>('.podcast-card__play-btn');
+
+		posterBtn?.addEventListener('click', () => playCard(card));
+		playBtn?.addEventListener('click', () => {
+			if (card.dataset.playing === 'true') {
+				stopCard(card);
+			} else {
+				playCard(card);
+			}
+		});
+	});
+</script>
+
+<style>
+	.podcast {
+		padding: 48px 24px 96px;
+		background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+		scroll-margin-top: 96px;
+	}
+
+	.podcast__container {
+		max-width: 1180px;
+		width: 100%;
+		margin: 0 auto;
+	}
+
+	/* Header (matching ProductCatalog) */
+	.podcast__header {
+		max-width: 560px;
+	}
+
+	.podcast__eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #64748b;
+	}
+
+	.podcast__eyebrow-line {
+		width: 20px;
+		height: 1.5px;
+		background-color: #94a3b8;
+		display: inline-block;
+	}
+
+	.podcast__title {
+		font-size: clamp(2rem, 3.4vw, 2.75rem);
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+		color: var(--color-navy);
+		margin: 14px 0 16px;
+	}
+
+	.podcast__subtitle {
+		font-size: 1rem;
+		line-height: 1.65;
+		color: var(--color-slate);
+	}
+
+	/* Toolbar with "View All" link */
+	.podcast__toolbar {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		margin: 34px 0 32px;
+	}
+
+	.podcast__toolbar-label {
+		font-size: 1.25rem;
+		font-weight: 500;
+		color: #64748b;
+		letter-spacing: -0.01em;
+		flex-shrink: 0;
+	}
+
+	.podcast__toolbar-line {
+		flex: 1;
+		height: 1.5px;
+		background-color: #cbd5e1;
+	}
+
+	.podcast__view-all {
+		font-size: 1.05rem;
+		font-weight: 500;
+		color: #475569;
+		text-decoration: none;
+		border-bottom: 1.5px solid #475569;
+		padding-bottom: 2px;
+		white-space: nowrap;
+		flex-shrink: 0;
+		transition:
+			color 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.podcast__view-all:hover,
+	.podcast__view-all:focus-visible {
+		color: var(--color-navy);
+		border-bottom-color: var(--color-navy);
+	}
+
+	.podcast__view-all:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 4px;
+		border-radius: 3px;
+	}
+
+	/* Studio Card Grid */
+	.podcast__grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+		align-items: stretch;
+	}
+
+	.podcast-card {
+		background-color: #ffffff;
+		border: 1px solid #e8edf5;
+		border-radius: 24px;
+		padding: 14px;
+		box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.08);
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		transition:
+			transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 0.26s ease,
+			border-color 0.26s ease;
+	}
+
+	.podcast-card:hover {
+		transform: translateY(-6px);
+		border-color: rgba(252, 175, 23, 0.55);
+		box-shadow:
+			0 24px 48px -16px rgba(15, 23, 42, 0.14),
+			0 0 0 1px rgba(252, 175, 23, 0.22);
+	}
+
+	.podcast-card[data-playing='true'] {
+		border-color: rgba(252, 175, 23, 0.85);
+		box-shadow:
+			0 24px 48px -14px rgba(252, 175, 23, 0.22),
+			0 8px 24px -10px rgba(15, 23, 42, 0.12);
+	}
+
+	/* 16:9 Facade Media Stage */
+	.podcast-card__media {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		border-radius: 16px;
+		overflow: hidden;
+		background-color: #0b172a;
+	}
+
+	.podcast-card__poster {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		display: block;
+		cursor: pointer;
+		text-align: left;
+	}
+
+	.podcast-card__poster[hidden],
+	.podcast-card__embed[hidden] {
+		display: none;
+	}
+
+	.podcast-card__thumb {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.podcast-card__thumb.is-hq-crop {
+		transform: scale(1.14);
+	}
+
+	.podcast-card__poster:hover .podcast-card__thumb {
+		transform: scale(1.05);
+	}
+
+	.podcast-card__poster:hover .podcast-card__thumb.is-hq-crop {
+		transform: scale(1.19);
+	}
+
+	.podcast-card__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(7, 16, 29, 0.42) 0%,
+			rgba(7, 16, 29, 0.14) 48%,
+			rgba(7, 16, 29, 0.56) 100%
+		);
+		pointer-events: none;
+	}
+
+	.podcast-card__play-ring {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 68px;
+		height: 68px;
+		border-radius: 9999px;
+		background-color: rgba(252, 175, 23, 0.26);
+		display: grid;
+		place-items: center;
+		transition:
+			transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 0.28s ease;
+	}
+
+	.podcast-card__play-circle {
+		width: 52px;
+		height: 52px;
+		border-radius: 9999px;
+		background-color: #fcaf17;
+		color: var(--color-navy);
+		display: grid;
+		place-items: center;
+		padding-left: 2px;
+		box-shadow: 0 10px 24px rgba(252, 175, 23, 0.45);
+		transition:
+			transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 0.2s ease;
+	}
+
+	.podcast-card__poster:hover .podcast-card__play-ring {
+		transform: translate(-50%, -50%) scale(1.08);
+		background-color: rgba(252, 175, 23, 0.38);
+	}
+
+	.podcast-card__poster:hover .podcast-card__play-circle {
+		transform: scale(1.05);
+		background-color: #fdbb38;
+	}
+
+	.podcast-card__poster:focus-visible {
+		outline: 2px solid #fcaf17;
+		outline-offset: 2px;
+	}
+
+	.podcast-card__embed {
+		width: 100%;
+		height: 100%;
+	}
+
+	.podcast-card__embed :global(iframe) {
+		width: 100%;
+		height: 100%;
+		border: 0;
+		display: block;
+	}
+
+	/* Editorial Body */
+	.podcast-card__body {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		padding: 16px 6px 4px;
+	}
+
+	.podcast-card__eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: var(--color-accent);
+		margin-bottom: 8px;
+	}
+
+	.podcast-card__title {
+		font-size: 1.15rem;
+		font-weight: 800;
+		line-height: 1.3;
+		letter-spacing: -0.015em;
+		color: var(--color-navy);
+		margin-bottom: 10px;
+	}
+
+	.podcast-card__guest {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 7px 11px;
+		border-radius: 10px;
+		background-color: #f8fafc;
+		border: 1px solid #eef2f6;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: #334155;
+		margin-bottom: 12px;
+		align-self: flex-start;
+	}
+
+	.podcast-card__summary {
+		font-size: 0.86rem;
+		line-height: 1.62;
+		color: var(--color-slate);
+		margin-bottom: 16px;
+	}
+
+	/* Card Footer */
+	.podcast-card__footer {
+		margin-top: auto;
+		padding-top: 14px;
+		border-top: 1px dashed #e2e8f0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	.podcast-card__play-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		padding: 9px 16px;
+		border-radius: 9999px;
+		border: 0;
+		background-color: var(--color-navy);
+		color: #ffffff;
+		font-family: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease,
+			transform 0.16s ease;
+	}
+
+	.podcast-card__play-btn:hover {
+		background-color: #1e293b;
+		transform: translateY(-1px);
+	}
+
+	.podcast-card__play-btn:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.play-btn__icon-idle {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.play-btn__eq {
+		display: none;
+		align-items: flex-end;
+		gap: 2px;
+		height: 12px;
+	}
+
+	.play-btn__eq span {
+		width: 2.5px;
+		height: 100%;
+		border-radius: 99px;
+		background-color: currentColor;
+		animation: eqPulse 0.9s ease-in-out infinite;
+	}
+
+	.play-btn__eq span:nth-child(2) {
+		animation-delay: 0.2s;
+	}
+
+	.play-btn__eq span:nth-child(3) {
+		animation-delay: 0.4s;
+	}
+
+	.podcast-card[data-playing='true'] .podcast-card__play-btn {
+		background-color: #fcaf17;
+		color: var(--color-navy);
+	}
+
+	.podcast-card[data-playing='true'] .play-btn__icon-idle {
+		display: none;
+	}
+
+	.podcast-card[data-playing='true'] .play-btn__eq {
+		display: inline-flex;
+	}
+
+	.podcast-card__yt-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: #64748b;
+		text-decoration: none;
+		padding: 6px 8px;
+		border-radius: 8px;
+		transition:
+			color 0.18s ease,
+			background-color 0.18s ease;
+	}
+
+	.podcast-card__yt-link:hover,
+	.podcast-card__yt-link:focus-visible {
+		color: #dc2626;
+		background-color: #fef2f2;
+	}
+
+	@keyframes eqPulse {
+		0%,
+		100% {
+			transform: scaleY(0.35);
+		}
+		50% {
+			transform: scaleY(1);
+		}
+	}
+
+	/* Responsive Breakpoints */
+	@media (max-width: 1023px) {
+		.podcast__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 20px;
+		}
+	}
+
+	@media (max-width: 639px) {
+		.podcast {
+			padding: 36px 16px 76px;
+		}
+
+		.podcast__toolbar {
+			margin: 26px 0 24px;
+			gap: 12px;
+		}
+
+		.podcast__toolbar-label {
+			font-size: 1.05rem;
+		}
+
+		.podcast__view-all {
+			font-size: 0.98rem;
+		}
+
+		.podcast__grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.podcast-card,
+		.podcast-card__thumb,
+		.podcast-card__play-ring,
+		.podcast-card__play-circle,
+		.podcast-card__play-btn,
+		.podcast-card__yt-link,
+		.podcast__view-all {
+			transition: none;
+		}
+
+		.play-btn__eq span {
+			animation: none;
+		}
+	}
+</style>

@@ -1,0 +1,304 @@
+---
+import InstagramLogo from 'phosphor-astro/InstagramLogo.astro';
+import EnvelopeSimple from 'phosphor-astro/EnvelopeSimple.astro';
+import YoutubeLogo from 'phosphor-astro/YoutubeLogo.astro';
+import ShoppingBagOpen from 'phosphor-astro/ShoppingBagOpen.astro';
+import TiktokLogo from 'phosphor-astro/TiktokLogo.astro';
+import ArrowUpRight from 'phosphor-astro/ArrowUpRight.astro';
+import { siteConfig } from '../config/site';
+
+interface Props {
+	id?: string;
+	headingTag?: 'h1' | 'h2';
+}
+
+const { id = 'sosmed', headingTag = 'h2' } = Astro.props;
+const HeadingTag = headingTag;
+const { connect, socials } = siteConfig;
+---
+
+<section id={id} class="connect" aria-labelledby="connect-title">
+	<div class="connect__container">
+		<div class="connect__grid">
+			<!-- Left Column: Minimalist Editorial Copy -->
+			<div class="connect__intro">
+				<HeadingTag id="connect-title" class="connect__title">
+					<span class="connect__title-accent">{connect.highlightLine}</span><br />{connect.titleLine}
+				</HeadingTag>
+			</div>
+
+			<!-- Right Column: Hairline Contact & Social Links -->
+			<nav class="connect__list" aria-label="Tautan kontak dan media sosial D'nesabo">
+				<a
+					href={socials.instagram.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="connect-row"
+				>
+					<span class="connect-row__left">
+						<span class="connect-row__icon" aria-hidden="true">
+							<InstagramLogo width={20} height={20} />
+						</span>
+						<span class="connect-row__name">{socials.instagram.label}</span>
+					</span>
+					<span class="connect-row__right">
+						<span class="connect-row__handle">{socials.instagram.handle}</span>
+						<span class="connect-row__arrow" aria-hidden="true">
+							<ArrowUpRight width={16} height={16} />
+						</span>
+					</span>
+				</a>
+
+				<a href={socials.email.url} class="connect-row">
+					<span class="connect-row__left">
+						<span class="connect-row__icon" aria-hidden="true">
+							<EnvelopeSimple width={20} height={20} />
+						</span>
+						<span class="connect-row__name">{socials.email.label}</span>
+					</span>
+					<span class="connect-row__right">
+						<span class="connect-row__handle">{socials.email.handle}</span>
+						<span class="connect-row__arrow" aria-hidden="true">
+							<ArrowUpRight width={16} height={16} />
+						</span>
+					</span>
+				</a>
+
+				<a
+					href={socials.youtube.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="connect-row"
+				>
+					<span class="connect-row__left">
+						<span class="connect-row__icon" aria-hidden="true">
+							<YoutubeLogo width={20} height={20} />
+						</span>
+						<span class="connect-row__name">{socials.youtube.label}</span>
+					</span>
+					<span class="connect-row__right">
+						<span class="connect-row__handle">{socials.youtube.handle}</span>
+						<span class="connect-row__arrow" aria-hidden="true">
+							<ArrowUpRight width={16} height={16} />
+						</span>
+					</span>
+				</a>
+
+				<a
+					href={socials.shopee.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="connect-row"
+				>
+					<span class="connect-row__left">
+						<span class="connect-row__icon" aria-hidden="true">
+							<ShoppingBagOpen width={20} height={20} />
+						</span>
+						<span class="connect-row__name">{socials.shopee.label}</span>
+					</span>
+					<span class="connect-row__right">
+						<span class="connect-row__handle">{socials.shopee.handle}</span>
+						<span class="connect-row__arrow" aria-hidden="true">
+							<ArrowUpRight width={16} height={16} />
+						</span>
+					</span>
+				</a>
+
+				<a
+					href={socials.tiktok.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="connect-row"
+				>
+					<span class="connect-row__left">
+						<span class="connect-row__icon" aria-hidden="true">
+							<TiktokLogo width={20} height={20} />
+						</span>
+						<span class="connect-row__name">{socials.tiktok.label}</span>
+					</span>
+					<span class="connect-row__right">
+						<span class="connect-row__handle">{socials.tiktok.handle}</span>
+						<span class="connect-row__arrow" aria-hidden="true">
+							<ArrowUpRight width={16} height={16} />
+						</span>
+					</span>
+				</a>
+			</nav>
+		</div>
+	</div>
+</section>
+
+<style>
+	.connect {
+		background-color: #ffffff;
+		border-top: 1px solid #e2e8f0;
+		padding: 84px 24px;
+		scroll-margin-top: 96px;
+	}
+
+	.connect__container {
+		max-width: 1180px;
+		width: 100%;
+		margin: 0 auto;
+	}
+
+	.connect__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+		gap: 56px;
+		align-items: center;
+	}
+
+	/* Left Column */
+	.connect__title {
+		font-size: clamp(2.2rem, 3.4vw, 2.75rem);
+		font-weight: 800;
+		text-align: center;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+		color: var(--color-navy);
+		margin: 14px 0 16px;
+	}
+
+	.connect__title-accent {
+		color: var(--color-accent-large);
+	}
+
+	/* Right Column: Minimalist Hairline List */
+	.connect__list {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.connect-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 15px 6px;
+		border-top: 1px solid #e2e8f0;
+		text-decoration: none;
+		color: var(--color-navy);
+		transition:
+			background-color 0.18s ease,
+			padding-inline 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.connect-row:last-child {
+		border-bottom: 1px solid #e2e8f0;
+	}
+
+	.connect-row:hover {
+		background-color: #f8fafc;
+		padding-inline: 12px;
+	}
+
+	.connect-row:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: -2px;
+		border-radius: 6px;
+	}
+
+	.connect-row__left {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+	}
+
+	.connect-row__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: #334155;
+		flex-shrink: 0;
+		transition: color 0.18s ease;
+	}
+
+	.connect-row:hover .connect-row__icon {
+		color: var(--color-navy);
+	}
+
+	.connect-row__name {
+		font-size: 0.96rem;
+		font-weight: 600;
+		color: var(--color-navy);
+		white-space: nowrap;
+	}
+
+	.connect-row__right {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.connect-row__handle {
+		font-size: 0.86rem;
+		color: #64748b;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		transition: color 0.18s ease;
+	}
+
+	.connect-row:hover .connect-row__handle {
+		color: var(--color-navy);
+	}
+
+	.connect-row__arrow {
+		display: inline-flex;
+		align-items: center;
+		color: #94a3b8;
+		flex-shrink: 0;
+		transition:
+			color 0.18s ease,
+			transform 0.18s ease;
+	}
+
+	.connect-row:hover .connect-row__arrow {
+		color: var(--color-navy);
+		transform: translate(3px, -3px);
+	}
+
+	@media (max-width: 899px) {
+		.connect {
+			padding: 64px 20px;
+		}
+
+		.connect__grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 36px;
+		}
+	}
+
+	@media (max-width: 639px) {
+		.connect {
+			padding: 56px 16px;
+		}
+
+		.connect-row {
+			padding: 14px 2px;
+			gap: 12px;
+		}
+
+		.connect-row:hover {
+			padding-inline: 6px;
+		}
+
+		.connect-row__handle {
+			font-size: 0.82rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.connect-row,
+		.connect-row__icon,
+		.connect-row__handle,
+		.connect-row__arrow {
+			transition: none;
+		}
+	}
+</style>

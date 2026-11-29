@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import PodcastSection from '../components/PodcastSection.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../config/site';
+
+const baseUrl = Astro.site ?? new URL(siteConfig.siteUrl);
+
+const structuredData = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'CollectionPage',
+		name: siteConfig.seo.podcast.title,
+		description: siteConfig.seo.podcast.description,
+		url: new URL('/podcast', baseUrl).href,
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: 'Beranda', item: new URL('/', baseUrl).href },
+			{ '@type': 'ListItem', position: 2, name: 'Podcast', item: new URL('/podcast', baseUrl).href },
+		],
+	},
+];
+---
+
+<Layout
+	title={siteConfig.seo.podcast.title}
+	description={siteConfig.seo.podcast.description}
+	preconnectOrigins={['https://i.ytimg.com']}
+	structuredData={structuredData}
+>
+	<Navbar />
+	<main id="main-content" class="podcast-page">
+		<PodcastSection headingTag="h1" showViewAll={false} />
+	</main>
+	<Footer id="footer" />
+</Layout>
+
+<style>
+	.podcast-page {
+		padding-top: 112px;
+	}
+
+	@media (max-width: 899px) {
+		.podcast-page {
+			padding-top: 96px;
+		}
+	}
+</style>

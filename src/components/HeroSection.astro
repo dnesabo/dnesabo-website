@@ -1,0 +1,398 @@
+---
+import { Image } from 'astro:assets';
+import mockupImage from '../assets/Mockup.png';
+import ArrowRight from 'phosphor-astro/ArrowRightBold.astro';
+import ShoppingBag from 'phosphor-astro/ShoppingBag.astro';
+import { siteConfig } from '../config/site';
+
+const { hero } = siteConfig;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+	<div class="hero__container">
+		<!-- Left Column: Copy, CTAs, Trust Badges -->
+		<div class="hero__content">
+			<div class="hero__eyebrow">
+				<span class="hero__eyebrow-line" aria-hidden="true"></span>
+				<span>{hero.eyebrow}</span>
+			</div>
+
+			<h1 id="hero-title" class="hero__title">
+				{
+					hero.titleLines.map((line, idx) => (
+						<>
+							{line}
+							{idx < hero.titleLines.length - 1 && <br />}
+						</>
+					))
+				}
+			</h1>
+
+			<p class="hero__description">
+				<b>{hero.descriptionLead}</b>{' '}
+				{hero.descriptionBody}
+				<br /><br /><b>{hero.tagline}</b>
+			</p>
+
+			<div class="hero__actions">
+				<a href={hero.primaryCta.href} class="btn btn--primary">
+					<span>{hero.primaryCta.label}</span>
+					<ArrowRight width={16} height={16} />
+				</a>
+				<a href={hero.secondaryCta.href} class="btn btn--secondary">
+					{hero.secondaryCta.label}
+				</a>
+			</div>
+		</div>
+
+		<!-- Right Column: Layered Catalog Visual Showcase -->
+		<div class="hero__visual">
+			<div class="showcase-card">
+				<Image
+					src={mockupImage}
+					alt={`Mockup katalog produk ${siteConfig.brand.fullName}`}
+					width={1000}
+					height={872}
+					widths={[340, 500, 1000]}
+					sizes="(max-width: 580px) 340px, 500px"
+					loading="eager"
+					fetchpriority="high"
+					class="showcase-card__image"
+				/>
+
+				<!-- Top-Left Floating Badge Card -->
+				<div class="floating-badge floating-badge--top" aria-hidden="true">
+					<span class="floating-badge__pill">{hero.topBadge.pill}</span>
+					<p class="floating-badge__caption">{hero.topBadge.caption}</p>
+				</div>
+
+				<!-- Bottom-Right Floating Notification Card -->
+				<div class="floating-badge floating-badge--bottom" aria-hidden="true">
+					<span class="floating-badge__icon">
+						<ShoppingBag width={16} height={16} aria-hidden="true" />
+					</span>
+					<div class="floating-badge__text">
+						<div class="floating-badge__title">{hero.bottomBadge.title}</div>
+						<div class="floating-badge__sub">{hero.bottomBadge.sub}</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		overflow: clip;
+		min-height: fit-content;
+		display: flex;
+		align-items: center;
+		padding: 140px 24px 96px;
+	}
+
+	.hero::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(to right, rgba(55, 73, 157, 0.055) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(55, 73, 157, 0.055) 1px, transparent 1px);
+		background-size: 56px 56px;
+		mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 25%, transparent 80%);
+		-webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 25%, transparent 80%);
+		pointer-events: none;
+	}
+
+	.hero__container {
+		max-width: 1150px;
+		width: 100%;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+		align-items: center;
+		gap: 44px;
+		position: relative;
+		z-index: 1;
+	}
+
+	.hero__content,
+	.hero__visual {
+		min-width: 0;
+	}
+
+	/* Left Column */
+	.hero__eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #64748b;
+	}
+
+	.hero__eyebrow-line {
+		width: 20px;
+		height: 1.5px;
+		background-color: #94a3b8;
+		display: inline-block;
+	}
+
+	.hero__title {
+		font-size: clamp(2.35rem, 4.1vw, 3.35rem);
+		font-weight: 800;
+		line-height: 1.14;
+		letter-spacing: -0.03em;
+		color: var(--color-navy);
+		margin: 16px 0 22px;
+	}
+
+	.hero__description {
+		font-size: 1.04rem;
+		line-height: 1.68;
+		color: var(--color-slate);
+		max-width: 500px;
+		margin-bottom: 32px;
+	}
+
+	.hero__actions {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		flex-wrap: wrap;
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		border-radius: 9999px;
+		padding: 14px 28px;
+		font-size: 0.92rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			transform 0.2s ease,
+			box-shadow 0.2s ease,
+			background-color 0.2s ease,
+			border-color 0.2s ease;
+		cursor: pointer;
+	}
+
+	.btn:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+
+	.btn--primary {
+		background: #fcaf17;
+		color: #ffffff;
+	}
+
+	.btn--primary:hover {
+		background: #c98c12;
+		transform: translateY(-1px);
+	}
+
+	.btn--secondary {
+		background: #ffffff;
+		color: #0f172a;
+		border: 1px solid var(--color-border);
+		box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+	}
+
+	.btn--secondary:hover {
+		transform: translateY(-1px);
+		border-color: #cbd5e1;
+		box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+	}
+
+	/* Right Column Showcase */
+	.hero__visual {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		padding: 12px 18px;
+	}
+
+	.showcase-card {
+		width: 500px;
+		flex-shrink: 0;
+		height: 436px;
+		margin: 0 auto;
+		background: #ffffff;
+		border-radius: 28px;
+		box-shadow:
+			0 28px 65px -15px rgba(15, 23, 42, 0.09),
+			0 4px 18px rgba(15, 23, 42, 0.03);
+		position: relative;
+	}
+
+	.showcase-card__image {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		display: block;
+		position: relative;
+		z-index: 2;
+		user-select: none;
+		pointer-events: none;
+	}
+
+	/* Floating Badge Cards */
+	.floating-badge {
+		position: absolute;
+		background: #ffffff;
+		border-radius: 15px;
+		z-index: 4;
+		animation: floatBadge 4.5s ease-in-out infinite;
+	}
+
+	.floating-badge--top {
+		top: 18px;
+		left: -26px;
+		padding: 11px 14px;
+		box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09);
+		width: 190px;
+	}
+
+	.floating-badge__pill {
+		display: inline-block;
+		min-width: 142px;
+		background: #fbbf24;
+		border-radius: 999px;
+		padding: 4px 12px;
+		margin-bottom: 7px;
+		font-size: 8.5px;
+		font-weight: 800;
+		letter-spacing: 0.03em;
+		color: #0f172a;
+	}
+
+	.floating-badge__caption {
+		font-size: 9.5px;
+		font-weight: 600;
+		color: #1e293b;
+		white-space: nowrap;
+	}
+
+	.floating-badge--bottom {
+		bottom: 14px;
+		right: -20px;
+		padding: 11px 16px 11px 12px;
+		box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		animation-delay: 1.4s;
+	}
+
+	.floating-badge__icon {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: #e0f2fe;
+		color: #0284c7;
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+	}
+
+	.floating-badge__title {
+		font-size: 10.5px;
+		font-weight: 700;
+		color: #0f172a;
+		white-space: nowrap;
+	}
+
+	.floating-badge__sub {
+		font-size: 9.5px;
+		color: #64748b;
+		white-space: nowrap;
+	}
+
+	@keyframes floatBadge {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-5px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.floating-badge {
+			animation: none;
+		}
+
+		.btn {
+			transition: none;
+		}
+	}
+
+	/* Responsive Breakpoints */
+	@media (max-width: 1080px) {
+		.hero {
+			padding: 104px 20px 64px;
+		}
+
+		.hero__container {
+			grid-template-columns: minmax(0, 1fr);
+			text-align: center;
+			gap: 48px;
+		}
+
+		.hero__eyebrow {
+			justify-content: center;
+		}
+
+		.hero__description {
+			margin-inline: auto;
+		}
+
+		.hero__actions {
+			justify-content: center;
+		}
+	}
+
+	@media (max-width: 580px) {
+		.hero {
+			padding: 92px 16px 48px;
+		}
+
+		.hero__title {
+			font-size: 2.05rem;
+		}
+
+		.hero__visual {
+			padding: 0;
+			width: 100%;
+			overflow: visible;
+		}
+
+		.showcase-card {
+			transform: scale(0.67);
+			transform-origin: top center;
+			margin-bottom: -140px;
+		}
+
+		.floating-badge--top {
+			left: -8px;
+		}
+
+		.floating-badge--bottom {
+			right: -8px;
+		}
+	}
+
+	@media (max-width: 374px) {
+		.showcase-card {
+			transform: scale(0.58);
+			margin-bottom: -175px;
+		}
+	}
+</style>

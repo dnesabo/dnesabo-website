@@ -1,0 +1,1146 @@
+---
+import { Image, getImage } from 'astro:assets';
+import logoImage from '../assets/Logo_dnesa.png';
+import MagnifyingGlass from 'phosphor-astro/MagnifyingGlass.astro';
+import List from 'phosphor-astro/List.astro';
+import X from 'phosphor-astro/X.astro';
+import { products, formatRupiah } from '../data/products';
+import { siteConfig, type NavLink } from '../config/site';
+
+interface Props {
+	brandName?: string;
+	searchPlaceholder?: string;
+	links?: NavLink[];
+}
+
+const {
+	brandName = siteConfig.brand.name,
+	searchPlaceholder = siteConfig.navbar.searchPlaceholder,
+	links = siteConfig.navbar.links,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isLinkActive = (href: string) => (href.replace(/\/+$/, '') || '/') === currentPath;
+
+const searchCatalog = await Promise.all(
+	products.map(async (product) => {
+		const thumb = await getImage({ src: product.image, width: 96, format: 'webp' });
+		return {
+			id: product.id,
+			name: product.name,
+			price: formatRupiah(product.price),
+			variants: product.variants ?? [],
+			href: product.href,
+			thumb: thumb.src,
+		};
+	}),
+);
+---
+
+<header class="site-header" id="site-header" data-scrolled="false">
+	<div class="navbar">
+		<div class="navbar__left">
+			<a href="/" class="navbar__brand">
+				<Image
+					src={logoImage}
+					alt="Logo D'nesabo"
+					width={72}
+					height={72}
+					loading="eager"
+					class="navbar__logo"
+				/>
+				<span class="navbar__brand-text">{brandName}</span>
+			</a>
+
+			<nav class="navbar__nav" aria-label="Navigasi utama">
+				<ul>
+					{
+						links.map((link) => (
+							<li>
+								<a
+									href={link.href}
+									aria-current={isLinkActive(link.href) ? 'page' : undefined}
+								>
+									{link.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</div>
+
+		<div class="navbar__search-wrap">
+			<form class="navbar__search search-pill" role="search">
+				<span class="search-pill__icon" aria-hidden="true">
+					<MagnifyingGlass width={16} height={16} />
+				</span>
+				<input
+					id="desktop-search-input"
+					type="search"
+					name="q"
+					placeholder={searchPlaceholder}
+					aria-label={searchPlaceholder}
+					autocomplete="off"
+					role="combobox"
+					aria-autocomplete="list"
+					aria-expanded="false"
+					aria-controls="desktop-search-dropdown"
+				/>
+				<button
+					type="button"
+					class="search-pill__clear"
+					data-search-clear
+					aria-label="Hapus pencarian"
+					hidden
+				>
+					<X width={14} height={14} aria-hidden="true" />
+				</button>
+			</form>
+
+			<div
+				id="desktop-search-dropdown"
+				class="search-dropdown"
+				role="listbox"
+				aria-label="Hasil pencarian produk"
+				hidden
+			></div>
+		</div>
+
+		<div class="navbar__mobile-actions">
+			<button
+				type="button"
+				id="mobile-search-btn"
+				class="icon-btn"
+				aria-expanded="false"
+				aria-controls="mobile-search-panel"
+				aria-label="Cari produk"
+			>
+				<MagnifyingGlass width={20} height={20} aria-hidden="true" />
+			</button>
+
+			<button
+				type="button"
+				id="mobile-menu-btn"
+				class="icon-btn"
+				aria-expanded="false"
+				aria-controls="mobile-menu-panel"
+				aria-label="Buka menu navigasi"
+			>
+				<span class="icon-menu" aria-hidden="true">
+					<List width={21} height={21} />
+				</span>
+				<span class="icon-close" aria-hidden="true">
+					<X width={21} height={21} />
+				</span>
+			</button>
+		</div>
+	</div>
+
+	<div id="mobile-search-panel" class="mobile-panel" hidden>
+		<form class="search-pill search-pill--mobile" role="search">
+			<span class="search-pill__icon" aria-hidden="true">
+				<MagnifyingGlass width={16} height={16} />
+			</span>
+			<input
+				id="mobile-search-input"
+				type="search"
+				name="q"
+				placeholder={searchPlaceholder}
+				aria-label={searchPlaceholder}
+				autocomplete="off"
+			/>
+			<button
+				type="button"
+				class="search-pill__clear"
+				data-search-clear
+				aria-label="Hapus pencarian"
+				hidden
+			>
+				<X width={14} height={14} aria-hidden="true" />
+			</button>
+		</form>
+
+		<div
+			id="mobile-search-results"
+			class="search-results-mobile"
+			role="listbox"
+			aria-label="Hasil pencarian produk"
+			hidden
+		></div>
+	</div>
+
+	<nav id="mobile-menu-panel" class="mobile-panel" aria-label="Menu mobile" hidden>
+		<ul class="mobile-nav-list">
+			{
+				links.map((link) => (
+					<li>
+						<a
+							href={link.href}
+							class="mobile-nav-link"
+							aria-current={isLinkActive(link.href) ? 'page' : undefined}
+						>
+							{link.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+
+	<span id="navbar-search-live" class="visually-hidden" role="status" aria-live="polite"></span>
+</header>
+
+<script type="application/json" id="navbar-search-data" set:html={JSON.stringify(searchCatalog)}></script>
+
+<script>
+	interface SearchItem {
+		id: string;
+		name: string;
+		price: string;
+		variants: string[];
+		href: string;
+		thumb: string;
+	}
+
+	const header = document.getElementById('site-header');
+	const searchBtn = document.getElementById('mobile-search-btn') as HTMLButtonElement | null;
+	const menuBtn = document.getElementById('mobile-menu-btn') as HTMLButtonElement | null;
+	const searchPanel = document.getElementById('mobile-search-panel');
+	const menuPanel = document.getElementById('mobile-menu-panel');
+	const desktopInput = document.getElementById('desktop-search-input') as HTMLInputElement | null;
+	const desktopDropdown = document.getElementById('desktop-search-dropdown');
+	const mobileInput = document.getElementById('mobile-search-input') as HTMLInputElement | null;
+	const mobileResults = document.getElementById('mobile-search-results');
+	const liveRegion = document.getElementById('navbar-search-live');
+	const clearButtons = Array.from(
+		document.querySelectorAll<HTMLButtonElement>('[data-search-clear]'),
+	);
+
+	let searchCatalog: SearchItem[] = [];
+	const dataScript = document.getElementById('navbar-search-data');
+	if (dataScript?.textContent) {
+		try {
+			searchCatalog = JSON.parse(dataScript.textContent) as SearchItem[];
+		} catch {
+			searchCatalog = [];
+		}
+	}
+
+	if (header) {
+		let ticking = false;
+
+		const syncScrollState = () => {
+			const next = window.scrollY > 20 ? 'true' : 'false';
+			if (header.dataset.scrolled !== next) {
+				header.dataset.scrolled = next;
+			}
+			ticking = false;
+		};
+
+		window.requestAnimationFrame(syncScrollState);
+
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (!ticking) {
+					window.requestAnimationFrame(syncScrollState);
+					ticking = true;
+				}
+			},
+			{ passive: true },
+		);
+
+		let activeIndex = -1;
+
+		const closeDesktopDropdown = () => {
+			if (desktopDropdown) {
+				desktopDropdown.hidden = true;
+			}
+			desktopInput?.setAttribute('aria-expanded', 'false');
+			activeIndex = -1;
+		};
+
+		const closePanels = () => {
+			if (searchPanel) searchPanel.hidden = true;
+			if (menuPanel) menuPanel.hidden = true;
+			searchBtn?.setAttribute('aria-expanded', 'false');
+			menuBtn?.setAttribute('aria-expanded', 'false');
+			closeDesktopDropdown();
+		};
+
+		const appendHighlighted = (container: HTMLElement, text: string, query: string) => {
+			const clean = query.trim();
+			if (!clean) {
+				container.appendChild(document.createTextNode(text));
+				return;
+			}
+
+			const tokens = Array.from(
+				new Set(
+					clean
+						.split(/\s+/)
+						.filter(Boolean)
+						.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+				),
+			);
+
+			if (tokens.length === 0) {
+				container.appendChild(document.createTextNode(text));
+				return;
+			}
+
+			const pattern = new RegExp(`(${tokens.join('|')})`, 'ig');
+			let lastIndex = 0;
+
+			for (const match of text.matchAll(pattern)) {
+				const idx = match.index ?? 0;
+				if (idx > lastIndex) {
+					container.appendChild(document.createTextNode(text.slice(lastIndex, idx)));
+				}
+				const mark = document.createElement('mark');
+				mark.className = 'search-highlight';
+				mark.textContent = match[0];
+				container.appendChild(mark);
+				lastIndex = idx + match[0].length;
+			}
+
+			if (lastIndex < text.length) {
+				container.appendChild(document.createTextNode(text.slice(lastIndex)));
+			}
+		};
+
+		const findMatches = (rawQuery: string): SearchItem[] => {
+			const tokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+			if (tokens.length === 0) return [];
+			return searchCatalog.filter((item) => {
+				const name = item.name.toLowerCase();
+				return tokens.every((token) => name.includes(token));
+			});
+		};
+
+		const renderResults = (container: HTMLElement | null, query: string, isDesktop: boolean) => {
+			if (!container) return;
+			container.replaceChildren();
+			activeIndex = -1;
+
+			const cleanQuery = query.trim();
+			if (!cleanQuery) {
+				container.hidden = true;
+				if (isDesktop) desktopInput?.setAttribute('aria-expanded', 'false');
+				if (liveRegion) liveRegion.textContent = '';
+				return;
+			}
+
+			const matches = findMatches(cleanQuery);
+			container.hidden = false;
+			if (isDesktop) desktopInput?.setAttribute('aria-expanded', 'true');
+			if (liveRegion) {
+				liveRegion.textContent =
+					matches.length > 0
+						? `Menampilkan ${matches.length} produk untuk ${cleanQuery}`
+						: `Tidak ada produk untuk ${cleanQuery}`;
+			}
+
+			if (matches.length === 0) {
+				const emptyBox = document.createElement('div');
+				emptyBox.className = 'search-dropdown__empty';
+
+				const msg = document.createElement('p');
+				msg.className = 'search-dropdown__empty-text';
+				msg.textContent = `Tidak ada produk untuk "${cleanQuery}"`;
+
+				const allLink = document.createElement('a');
+				allLink.className = 'search-dropdown__all-link';
+				allLink.href = '/produk';
+				allLink.textContent = 'Lihat semua produk';
+
+				emptyBox.append(msg, allLink);
+				container.appendChild(emptyBox);
+				return;
+			}
+
+			const heading = document.createElement('div');
+			heading.className = 'search-dropdown__header';
+			heading.textContent = `Hasil pencarian (${matches.length})`;
+			container.appendChild(heading);
+
+			const list = document.createElement('div');
+			list.className = 'search-dropdown__list';
+
+			matches.forEach((item) => {
+				const link = document.createElement('a');
+				link.className = 'search-result-item';
+				link.setAttribute('role', 'option');
+				link.setAttribute('aria-selected', 'false');
+				link.href = item.href;
+
+				const img = document.createElement('img');
+				img.className = 'search-result-item__thumb';
+				img.src = item.thumb;
+				img.alt = '';
+				img.width = 44;
+				img.height = 44;
+				img.loading = 'eager';
+
+				const info = document.createElement('div');
+				info.className = 'search-result-item__info';
+
+				const nameEl = document.createElement('span');
+				nameEl.className = 'search-result-item__name';
+				appendHighlighted(nameEl, item.name, cleanQuery);
+
+				const metaEl = document.createElement('span');
+				metaEl.className = 'search-result-item__meta';
+				metaEl.textContent =
+					item.variants.length > 0 ? `Varian: ${item.variants.join(' · ')}` : 'DKV Production';
+
+				info.append(nameEl, metaEl);
+
+				const priceEl = document.createElement('span');
+				priceEl.className = 'search-result-item__price';
+				priceEl.textContent = item.price;
+
+				link.append(img, info, priceEl);
+				link.addEventListener('click', () => closePanels());
+				list.appendChild(link);
+			});
+
+			container.appendChild(list);
+
+			const footer = document.createElement('div');
+			footer.className = 'search-dropdown__footer';
+
+			const footerLink = document.createElement('a');
+			footerLink.className = 'search-dropdown__footer-link';
+			footerLink.href = `/produk?q=${encodeURIComponent(cleanQuery)}`;
+			footerLink.textContent = `Lihat semua hasil untuk "${cleanQuery}" \u2192`;
+			footerLink.addEventListener('click', () => closePanels());
+
+			footer.appendChild(footerLink);
+			container.appendChild(footer);
+		};
+
+		const syncInputs = (value: string, source?: HTMLInputElement) => {
+			if (desktopInput && desktopInput !== source) desktopInput.value = value;
+			if (mobileInput && mobileInput !== source) mobileInput.value = value;
+			clearButtons.forEach((btn) => {
+				btn.hidden = value.length === 0;
+			});
+		};
+
+		const bindSearchInput = (
+			input: HTMLInputElement | null,
+			container: HTMLElement | null,
+			isDesktop: boolean,
+		) => {
+			if (!input) return;
+
+			input.addEventListener('input', () => {
+				syncInputs(input.value, input);
+				renderResults(container, input.value, isDesktop);
+				window.dispatchEvent(new CustomEvent('dnesabo:search', { detail: { query: input.value } }));
+			});
+
+			input.addEventListener('focus', () => {
+				if (input.value.trim().length > 0) {
+					renderResults(container, input.value, isDesktop);
+				}
+			});
+
+			input.addEventListener('keydown', (event) => {
+				if (!container || container.hidden) return;
+				const items = Array.from(container.querySelectorAll<HTMLAnchorElement>('.search-result-item'));
+				if (items.length === 0) return;
+
+				if (event.key === 'ArrowDown') {
+					event.preventDefault();
+					activeIndex = (activeIndex + 1) % items.length;
+				} else if (event.key === 'ArrowUp') {
+					event.preventDefault();
+					activeIndex = activeIndex <= 0 ? items.length - 1 : activeIndex - 1;
+				} else {
+					return;
+				}
+
+				items.forEach((el, idx) => {
+					const isSelected = idx === activeIndex;
+					el.classList.toggle('is-active', isSelected);
+					el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+					if (isSelected) el.scrollIntoView({ block: 'nearest' });
+				});
+			});
+
+			input.form?.addEventListener('submit', (event) => {
+				event.preventDefault();
+				const activeLink =
+					container && !container.hidden && activeIndex >= 0
+						? container.querySelectorAll<HTMLAnchorElement>('.search-result-item')[activeIndex]
+						: null;
+
+				if (activeLink) {
+					window.location.href = activeLink.href;
+					return;
+				}
+
+				const query = input.value.trim();
+				const isOnCatalogPage = window.location.pathname.replace(/\/+$/, '') === '/produk';
+
+				if (isOnCatalogPage) {
+					closePanels();
+					window.dispatchEvent(new CustomEvent('dnesabo:search', { detail: { query } }));
+					document.getElementById('Produk')?.scrollIntoView({ behavior: 'smooth' });
+				} else {
+					window.location.href = query ? `/produk?q=${encodeURIComponent(query)}` : '/produk';
+				}
+			});
+		};
+
+		bindSearchInput(desktopInput, desktopDropdown, true);
+		bindSearchInput(mobileInput, mobileResults, false);
+
+		clearButtons.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				syncInputs('');
+				if (desktopDropdown) closeDesktopDropdown();
+				if (mobileResults) {
+					mobileResults.replaceChildren();
+					mobileResults.hidden = true;
+				}
+				window.dispatchEvent(new CustomEvent('dnesabo:search', { detail: { query: '' } }));
+				const formInput = btn.closest('form')?.querySelector<HTMLInputElement>('input[type="search"]');
+				formInput?.focus();
+			});
+		});
+
+		window.addEventListener('dnesabo:search-sync', (event) => {
+			const detail = (event as CustomEvent<{ query?: string }>).detail;
+			syncInputs(detail?.query ?? '');
+			closeDesktopDropdown();
+			if (mobileResults && !(detail?.query ?? '').trim()) {
+				mobileResults.replaceChildren();
+				mobileResults.hidden = true;
+			}
+		});
+
+		searchBtn?.addEventListener('click', () => {
+			const willOpen = searchPanel?.hidden ?? false;
+			closePanels();
+			if (willOpen && searchPanel) {
+				searchPanel.hidden = false;
+				searchBtn.setAttribute('aria-expanded', 'true');
+				if (mobileInput) {
+					mobileInput.focus();
+					if (mobileInput.value.trim().length > 0) {
+						renderResults(mobileResults, mobileInput.value, false);
+					}
+				}
+			}
+		});
+
+		menuBtn?.addEventListener('click', () => {
+			const willOpen = menuPanel?.hidden ?? false;
+			closePanels();
+			if (willOpen && menuPanel) {
+				menuPanel.hidden = false;
+				menuBtn.setAttribute('aria-expanded', 'true');
+			}
+		});
+
+		menuPanel?.querySelectorAll('a').forEach((anchor) => {
+			anchor.addEventListener('click', closePanels);
+		});
+
+		document.addEventListener('click', (event) => {
+			const target = event.target;
+			if (target instanceof Node && !header.contains(target)) {
+				closePanels();
+			}
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') {
+				closePanels();
+			}
+		});
+
+		window.addEventListener('resize', () => {
+			if (window.innerWidth > 860) {
+				closePanels();
+			} else {
+				closeDesktopDropdown();
+			}
+		});
+	}
+</script>
+
+<style>
+	.site-header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		pointer-events: none;
+		padding: 0;
+		transition: padding 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.site-header[data-scrolled='true'] {
+		padding: 14px 16px 0;
+	}
+
+	.navbar {
+		pointer-events: auto;
+		width: 100%;
+		max-width: 100%;
+		height: 76px;
+		padding-inline: max(24px, calc((100% - 1132px) / 2));
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		background-color: rgba(255, 255, 255, 0.2);
+		backdrop-filter: blur(26px);
+		-webkit-backdrop-filter: blur(26px);
+		border: 1px solid rgba(226, 232, 240, 0);
+		border-radius: 0;
+		box-shadow: 0 4px 20px rgba(15, 23, 42, 0);
+		transition:
+			max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+			height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+			padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+			border-radius 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 0.3s ease,
+			border-color 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+
+	.site-header[data-scrolled='true'] .navbar {
+		max-width: 1180px;
+		height: 60px;
+		padding-inline: 22px;
+		border-radius: 9999px;
+		background-color: #fcfeffa8;
+		backdrop-filter: blur(26px) saturate(190%);
+		-webkit-backdrop-filter: blur(16px);
+		border-color: #08192b17;
+		box-shadow:
+			0 24px 60px -30px #08192b4d,
+			0 2px 8px -2px #08192b14;
+	}
+
+	.navbar__left {
+		display: flex;
+		align-items: center;
+		gap: 38px;
+		min-width: 0;
+		transition: gap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.site-header[data-scrolled='true'] .navbar__left {
+		gap: 28px;
+	}
+
+	.navbar__brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		text-decoration: none;
+		color: var(--color-navy);
+		flex-shrink: 0;
+	}
+
+	.navbar__brand:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 4px;
+		border-radius: 8px;
+	}
+
+	.navbar__logo {
+		width: 34px;
+		height: 34px;
+		object-fit: contain;
+		display: block;
+		transition:
+			width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+			height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.site-header[data-scrolled='true'] .navbar__logo {
+		width: 30px;
+		height: 30px;
+	}
+
+	.navbar__brand-text {
+		font-size: 1.18rem;
+		font-weight: 800;
+		letter-spacing: -0.025em;
+		line-height: 1;
+	}
+
+	.navbar__nav ul {
+		display: flex;
+		align-items: center;
+		gap: 28px;
+		list-style: none;
+		transition: gap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.site-header[data-scrolled='true'] .navbar__nav ul {
+		gap: 22px;
+	}
+
+	.navbar__nav a {
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: #475569;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color 0.2s ease;
+	}
+
+	.navbar__nav a:hover,
+	.navbar__nav a:focus-visible,
+	.navbar__nav a[aria-current='page'] {
+		color: var(--color-accent);
+	}
+
+	.navbar__nav a[aria-current='page'] {
+		font-weight: 600;
+	}
+
+	.navbar__nav a:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 4px;
+		border-radius: 6px;
+	}
+
+	/* Search Pill */
+	.navbar__search-wrap {
+		position: relative;
+		flex-shrink: 0;
+	}
+
+	.search-pill {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 280px;
+		height: 42px;
+		padding: 0 12px 0 16px;
+		border-radius: 9999px;
+		background: #ffffff;
+		border: 1px solid var(--color-border);
+		color: #94a3b8;
+		flex-shrink: 0;
+		transition:
+			width 0.35s ease,
+			height 0.35s ease,
+			border-color 0.2s ease,
+			box-shadow 0.2s ease,
+			background-color 0.2s ease;
+	}
+
+	.site-header[data-scrolled='true'] .navbar__search {
+		width: 225px;
+		height: 38px;
+		background: #f8fafc;
+	}
+
+	.search-pill:focus-within {
+		border-color: #eeb94e;
+		box-shadow: 0 0 0 3px rgba(252, 175, 23, 0.2);
+		background: #ffffff;
+	}
+
+	.search-pill__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		color: #94a3b8;
+	}
+
+	.search-pill input {
+		width: 100%;
+		min-width: 0;
+		border: 0;
+		outline: none;
+		background: transparent;
+		font-family: inherit;
+		font-size: 0.875rem;
+		color: var(--color-navy);
+	}
+
+	.search-pill input::placeholder {
+		color: #94a3b8;
+	}
+
+	/* Hide native browser clear icon so custom clear button stays crisp */
+	.search-pill input::-webkit-search-cancel-button {
+		-webkit-appearance: none;
+		appearance: none;
+	}
+
+	.search-pill__clear {
+		width: 24px;
+		height: 24px;
+		border: 0;
+		border-radius: 9999px;
+		background: #f1f5f9;
+		color: #64748b;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease;
+	}
+
+	.search-pill__clear:hover {
+		background: #fdfbec;
+		color: var(--color-navy);
+	}
+
+	.search-pill__clear:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.search-pill__clear[hidden] {
+		display: none;
+	}
+
+	/* Desktop Instant Search Dropdown */
+	.search-dropdown {
+		position: absolute;
+		top: calc(100% + 10px);
+		right: 0;
+		width: min(370px, calc(100vw - 32px));
+		background: rgba(255, 255, 255, 0.98);
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+		border: 1px solid #e2e8f0;
+		border-radius: 18px;
+		box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.16);
+		overflow: hidden;
+		z-index: 120;
+	}
+
+	.search-dropdown[hidden],
+	.search-results-mobile[hidden] {
+		display: none;
+	}
+
+	.search-results-mobile {
+		margin-top: 10px;
+		border-top: 1px solid #eef2f6;
+		padding-top: 8px;
+		max-height: min(55vh, 340px);
+		overflow-y: auto;
+	}
+
+	.search-dropdown :global(.search-dropdown__header),
+	.search-results-mobile :global(.search-dropdown__header) {
+		padding: 10px 14px 6px;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #64748b;
+	}
+
+	.search-dropdown :global(.search-dropdown__list),
+	.search-results-mobile :global(.search-dropdown__list) {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 4px 6px 6px;
+		max-height: 320px;
+		overflow-y: auto;
+	}
+
+	.search-dropdown :global(.search-result-item),
+	.search-results-mobile :global(.search-result-item) {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 8px 10px;
+		border-radius: 12px;
+		text-decoration: none;
+		color: inherit;
+		transition: background-color 0.15s ease;
+	}
+
+	.search-dropdown :global(.search-result-item:hover),
+	.search-dropdown :global(.search-result-item.is-active),
+	.search-results-mobile :global(.search-result-item:hover),
+	.search-results-mobile :global(.search-result-item.is-active) {
+		background-color: #f8fafc;
+	}
+
+	.search-dropdown :global(.search-result-item__thumb),
+	.search-results-mobile :global(.search-result-item__thumb) {
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		object-fit: cover;
+		background-color: #f3f4f6;
+		flex-shrink: 0;
+	}
+
+	.search-dropdown :global(.search-result-item__info),
+	.search-results-mobile :global(.search-result-item__info) {
+		min-width: 0;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.search-dropdown :global(.search-result-item__name),
+	.search-results-mobile :global(.search-result-item__name) {
+		font-size: 0.88rem;
+		font-weight: 700;
+		color: var(--color-navy);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.search-dropdown :global(.search-result-item__meta),
+	.search-results-mobile :global(.search-result-item__meta) {
+		font-size: 0.75rem;
+		color: #64748b;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.search-dropdown :global(.search-result-item__price),
+	.search-results-mobile :global(.search-result-item__price) {
+		font-size: 0.84rem;
+		font-weight: 700;
+		color: #0f172a;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+
+	.search-dropdown :global(.search-highlight),
+	.search-results-mobile :global(.search-highlight) {
+		background-color: #fef08a;
+		color: inherit;
+		border-radius: 3px;
+		padding: 0 2px;
+	}
+
+	.search-dropdown :global(.search-dropdown__footer),
+	.search-results-mobile :global(.search-dropdown__footer) {
+		border-top: 1px solid #eef2f6;
+		padding: 10px 14px;
+		text-align: center;
+	}
+
+	.search-dropdown :global(.search-dropdown__footer-link),
+	.search-results-mobile :global(.search-dropdown__footer-link) {
+		display: inline-block;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--color-navy);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	.search-dropdown :global(.search-dropdown__footer-link:hover),
+	.search-results-mobile :global(.search-dropdown__footer-link:hover) {
+		color: var(--color-accent);
+	}
+
+	.search-dropdown :global(.search-dropdown__empty),
+	.search-results-mobile :global(.search-dropdown__empty) {
+		padding: 20px 16px;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.search-dropdown :global(.search-dropdown__empty-text),
+	.search-results-mobile :global(.search-dropdown__empty-text) {
+		font-size: 0.86rem;
+		color: #64748b;
+	}
+
+	.search-dropdown :global(.search-dropdown__all-link),
+	.search-results-mobile :global(.search-dropdown__all-link) {
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--color-accent);
+		text-decoration: none;
+	}
+
+	.search-dropdown :global(.search-dropdown__all-link:hover),
+	.search-results-mobile :global(.search-dropdown__all-link:hover) {
+		text-decoration: underline;
+	}
+
+	/* Mobile Actions */
+	.navbar__mobile-actions {
+		display: none;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.icon-btn {
+		width: 40px;
+		height: 40px;
+		border-radius: 9999px;
+		border: 1px solid transparent;
+		background: transparent;
+		color: #475569;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.icon-btn:hover {
+		background-color: rgba(241, 245, 249, 0.9);
+		color: var(--color-navy);
+	}
+
+	.icon-btn:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.icon-menu {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.icon-btn .icon-close {
+		display: none;
+	}
+
+	.icon-btn[aria-expanded='true'] {
+		background-color: #fdfbec;
+		color: var(--color-accent);
+	}
+
+	.icon-btn[aria-expanded='true'] .icon-menu {
+		display: none;
+	}
+
+	.icon-btn[aria-expanded='true'] .icon-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Mobile Expandable Panels */
+	.mobile-panel {
+		pointer-events: auto;
+		width: calc(100% - 28px);
+		max-width: 500px;
+		margin-top: 8px;
+		background: rgba(255, 255, 255, 0.97);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border: 1px solid var(--color-border);
+		border-radius: 20px;
+		padding: 14px;
+		box-shadow: 0 18px 38px -10px rgba(15, 23, 42, 0.14);
+	}
+
+	.mobile-panel[hidden] {
+		display: none;
+	}
+
+	.search-pill--mobile {
+		width: 100%;
+		height: 44px;
+	}
+
+	.mobile-nav-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.mobile-nav-link {
+		display: block;
+		padding: 11px 14px;
+		border-radius: 12px;
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--color-navy);
+		text-decoration: none;
+		transition:
+			background-color 0.18s ease,
+			color 0.18s ease;
+	}
+
+	.mobile-nav-link:hover,
+	.mobile-nav-link:focus-visible,
+	.mobile-nav-link[aria-current='page'] {
+		background-color: #fdfbec;
+		color: var(--color-accent);
+	}
+
+	.mobile-nav-link:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	@media (max-width: 860px) {
+		.navbar__nav,
+		.navbar__search-wrap,
+		.navbar__search {
+			display: none;
+		}
+
+		.navbar__mobile-actions {
+			display: flex;
+		}
+
+		.navbar {
+			height: 68px;
+			padding-inline: 20px;
+		}
+
+		.site-header[data-scrolled='true'] {
+			padding: 10px 14px 0;
+		}
+
+		.site-header[data-scrolled='true'] .navbar {
+			max-width: 100%;
+			height: 56px;
+			padding-inline: 18px;
+			border-radius: 9999px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-header,
+		.navbar,
+		.navbar__left,
+		.navbar__logo,
+		.navbar__nav ul,
+		.search-pill {
+			transition: none;
+		}
+	}
+</style>

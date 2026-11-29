@@ -1,0 +1,950 @@
+---
+import sparkSvg from '../assets/Motion/Spark.svg';
+import ellipseBgSvg from '../assets/Motion/Ellipse Background.svg';
+import logoWebp from '../assets/Motion/Logo.webp';
+
+interface Props {
+	id?: string;
+	class?: string;
+	ariaLabel?: string;
+}
+
+const {
+	id,
+	class: className = '',
+	ariaLabel = "D'nesa Production — Where DKV Ideas Come Alive. From Ideas to Real Creations.",
+} = Astro.props;
+---
+
+<section
+	id={id}
+	class:list={['dnesa-banner', className]}
+	aria-roledescription="animated banner"
+	aria-label={ariaLabel}
+	data-dnesa-banner
+>
+	<div class="dnesa-banner__container">
+		<div class="dnesa-banner__stage" data-banner-stage>
+			<!-- Scene 1: WELCOME! -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--center" data-scene="welcome">
+				<p class="dnesa-banner__headline dnesa-banner__c-yellow" data-s1-text>WELCOME!</p>
+			</div>
+
+			<!-- Scene 2: D`NESA PRODUCTION + Spark -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--center" data-scene="dnesa">
+				<div class="dnesa-banner__s2-lockup">
+					<p class="dnesa-banner__headline dnesa-banner__s2-text" data-s2-text>
+						<span class="dnesa-banner__c-yellow">D`NESA</span>{' '}
+						<span class="dnesa-banner__c-black">PRODUCTION</span>
+					</p>
+					<img
+						src={sparkSvg.src}
+						alt=""
+						width={55}
+						height={78}
+						aria-hidden="true"
+						class="dnesa-banner__spark"
+						data-s2-spark
+						decoding="async"
+					/>
+				</div>
+			</div>
+
+			<!-- Scene 3: WHERE DKV IDEAS COME ALIVE -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--center" data-scene="where">
+				<p class="dnesa-banner__headline" data-s3-text>
+					<span class="dnesa-banner__c-yellow">WHERE DKV IDEAS</span>{' '}
+					<span class="dnesa-banner__c-black">COME ALIVE</span>
+				</p>
+			</div>
+
+			<!-- Scene 4: WE CREATE, WE DESIGN, WE PRODUCE -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--center" data-scene="wecreate">
+				<p class="dnesa-banner__headline dnesa-banner__headline--roll" data-s4-text>
+					<span class="dnesa-banner__c-yellow">WE CREATE,</span>{' '}
+					<span class="dnesa-banner__c-black">WE DESIGN,</span>{' '}
+					<span class="dnesa-banner__c-yellow">WE PRODUCE</span>
+				</p>
+			</div>
+
+			<!-- Scene 5: EXPLORE OUR CREATIONS -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--center" data-scene="explore">
+				<p class="dnesa-banner__headline" data-s5-text>
+					<span class="dnesa-banner__c-yellow">EXPLORE OUR</span>{' '}
+					<span class="dnesa-banner__c-black">CREATIONS</span>
+				</p>
+			</div>
+
+			<!-- Scene 6: MADE BY US, FOR YOU -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--center" data-scene="madebyus">
+				<p class="dnesa-banner__headline" data-s6-text>
+					<span class="dnesa-banner__c-yellow">MADE BY US,</span>{' '}
+					<span class="dnesa-banner__c-black">FOR YOU</span>
+				</p>
+			</div>
+
+			<!-- Scene 7: Circular Emblem + D`nesa Production -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--logo" data-scene="logo">
+				<div class="dnesa-banner__badge" data-s7-badge>
+					<img
+						src={ellipseBgSvg.src}
+						alt="D'nesa DKV Production emblem"
+						width={360}
+						height={360}
+						class="dnesa-banner__badge-ring"
+						data-s7-ring
+						loading="lazy"
+						decoding="async"
+					/>
+					<img
+						src={logoWebp.src}
+						alt=""
+						width={560}
+						height={449}
+						aria-hidden="true"
+						class="dnesa-banner__badge-logo"
+						data-s7-inner
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+
+				<p class="dnesa-banner__s7-brand" data-s7-brand>
+					<span class="dnesa-banner__word-mask">
+						<span class="dnesa-banner__s7-word dnesa-banner__c-yellow" data-s7-word="1">
+							D`nesa
+						</span>
+					</span>
+					<span class="dnesa-banner__word-mask">
+						<span class="dnesa-banner__s7-word dnesa-banner__s7-word--dark" data-s7-word="2">
+							Production
+						</span>
+					</span>
+				</p>
+			</div>
+
+			<!-- Scene 8: FROM IDEAS TO REAL CREATIONS + 4 Brand Pillars -->
+			<div class="dnesa-banner__scene dnesa-banner__scene--outro" data-scene="outro">
+				<div class="dnesa-banner__outro-grid">
+					<div class="dnesa-banner__outro-row dnesa-banner__outro-row--top">
+						<span class="dnesa-banner__label dnesa-banner__label--identity" data-s8-label="identity">
+							OUR IDENTITY
+						</span>
+						<span
+							class="dnesa-banner__label dnesa-banner__label--creativity"
+							data-s8-label="creativity"
+						>
+							OUR CREATIVITY
+						</span>
+					</div>
+
+					<p
+						class="dnesa-banner__headline dnesa-banner__c-yellow dnesa-banner__outro-headline"
+						data-s8-headline
+					>
+						FROM IDEAS TO REAL CREATIONS
+					</p>
+
+					<div class="dnesa-banner__outro-row dnesa-banner__outro-row--bottom">
+						<span class="dnesa-banner__label dnesa-banner__label--story" data-s8-label="story">
+							OUR STORY
+						</span>
+						<span class="dnesa-banner__label dnesa-banner__label--vision" data-s8-label="vision">
+							OUR VISION
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	@font-face {
+		font-family: 'MontserratBlackMotion';
+		src: url('../assets/Motion/Montserrat-Black.woff2') format('woff2');
+		font-weight: 900;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	.dnesa-banner {
+		--banner-yellow: #fcaf17;
+		--banner-black: #000000;
+		--banner-charcoal: #1e1e20;
+		--banner-bg: linear-gradient(135deg, #FFFDF8 0%, #F5F2EA 100%);
+		--banner-font: 'MontserratBlackMotion', 'Montserrat', 'Inter', system-ui, sans-serif;
+
+		width: 100%;
+		padding: 0 clamp(14px, 3vw, 24px);
+		position: relative;
+		z-index: 1;
+	}
+
+	.dnesa-banner__container {
+		max-width: 1150px;
+		width: 100%;
+		margin: 0 auto;
+	}
+
+	.dnesa-banner__stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 2.875 / 1;
+		background: #FFF5E5;
+		border-radius: clamp(14px, 2.6vw, 30px);
+		border: 1px solid #c7b8a0;
+		overflow: hidden;
+		container-type: inline-size;
+		font-family: var(--banner-font);
+		font-weight: 900;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		isolation: isolate;
+	}
+
+	/* Scene layers — hidden before GSAP boots to avoid FOUC */
+	.dnesa-banner__scene {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	.dnesa-banner__scene[data-active='true'] {
+		pointer-events: auto;
+	}
+
+	.dnesa-banner__scene--center {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 clamp(8px, 3.2cqw, 40px) clamp(1px, 0.35cqw, 4px);
+	}
+
+	/* Fluid single-line typography using clamp() across mobile -> desktop */
+	.dnesa-banner__headline {
+		margin: 0;
+		font-family: var(--banner-font);
+		font-weight: 900;
+		font-size: clamp(0.66rem, 4.08cqw, 2.94rem);
+		line-height: 1.24;
+		letter-spacing: -0.005em;
+		text-align: center;
+		white-space: nowrap;
+		font-kerning: normal;
+	}
+
+	.dnesa-banner__headline--roll {
+		line-height: 1.28;
+	}
+
+	.dnesa-banner__c-yellow {
+		color: var(--banner-yellow);
+	}
+
+	.dnesa-banner__c-black {
+		color: var(--banner-black);
+	}
+
+	/* Scene 2: D`NESA PRODUCTION + Spark */
+	.dnesa-banner__s2-lockup {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		transform: translateX(-2.35cqw);
+	}
+
+	.dnesa-banner__s2-text {
+		transform-origin: center center;
+		will-change: transform, opacity;
+	}
+
+	.dnesa-banner__spark {
+		position: absolute;
+		left: calc(100% + clamp(2px, 0.35cqw, 4px));
+		bottom: 65%;
+		width: clamp(10px, 3.48cqw, 40px);
+		height: auto;
+		display: block;
+		pointer-events: none;
+		user-select: none;
+		transform-origin: left bottom;
+		will-change: transform, opacity;
+	}
+
+	/* Scene 7: Circular Logo + D`nesa Production */
+	.dnesa-banner__scene--logo {
+		position: absolute;
+		inset: 0;
+	}
+
+	.dnesa-banner__badge {
+		--badge-size: clamp(50px, 18.2cqw, 210px);
+
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		z-index: 2;
+		width: var(--badge-size);
+		height: var(--badge-size);
+		margin-left: calc(var(--badge-size) / -2);
+		margin-top: calc(var(--badge-size) / -2);
+		display: grid;
+		place-items: center;
+		will-change: transform;
+	}
+
+	.dnesa-banner__badge-ring {
+		grid-area: 1 / 1;
+		width: 100%;
+		height: 100%;
+		display: block;
+		object-fit: contain;
+		user-select: none;
+		pointer-events: none;
+		transform-origin: center center;
+		will-change: transform;
+	}
+
+	.dnesa-banner__badge-logo {
+		grid-area: 1 / 1;
+		width: 54.5%;
+		height: auto;
+		display: block;
+		margin-left: 3.5%;
+		margin-top: -2%;
+		user-select: none;
+		pointer-events: none;
+		transform-origin: center center;
+		will-change: transform;
+	}
+
+	.dnesa-banner__s7-brand {
+		position: absolute;
+		left: 35.3%;
+		top: 50%;
+		z-index: 1;
+		transform: translateY(-50%);
+		margin: 0;
+		display: inline-flex;
+		align-items: baseline;
+		gap: clamp(5px, 1.95cqw, 22.5px);
+		font-family: var(--banner-font);
+		font-weight: 900;
+		font-size: clamp(0.84rem, 4.98cqw, 3.58rem);
+		line-height: 1.18;
+		letter-spacing: -0.008em;
+		white-space: nowrap;
+	}
+
+	.dnesa-banner__word-mask {
+		display: inline-block;
+		overflow: clip;
+		overflow-clip-margin: 0.45cqw 0.6cqw 0.45cqw 0.6cqw;
+		vertical-align: bottom;
+		padding: 0.15em 0.08em;
+		margin: -0.15em -0.08em;
+	}
+
+	.dnesa-banner__s7-word {
+		display: inline-block;
+		will-change: transform;
+	}
+
+	.dnesa-banner__s7-word--dark {
+		color: var(--banner-charcoal);
+	}
+
+	/* Scene 8: Outro Composition */
+	.dnesa-banner__scene--outro {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.dnesa-banner__outro-grid {
+		position: relative;
+		width: 74.7%;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.dnesa-banner__outro-headline {
+		width: 100%;
+	}
+
+	.dnesa-banner__outro-row {
+		position: relative;
+		width: 100%;
+		height: clamp(8px, 2.15cqw, 25px);
+	}
+
+	.dnesa-banner__outro-row--top {
+		margin-bottom: clamp(5px, 2cqw, 23px);
+	}
+
+	.dnesa-banner__outro-row--bottom {
+		margin-top: clamp(5px, 2cqw, 23px);
+	}
+
+	.dnesa-banner__label {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		font-family: var(--banner-font);
+		font-weight: 900;
+		font-size: clamp(0.4rem, 1.74cqw, 1.25rem);
+		line-height: 1;
+		letter-spacing: 0.002em;
+		color: var(--banner-black);
+		white-space: nowrap;
+	}
+
+	/* Exact horizontal alignment relative to 74.7% headline width */
+	.dnesa-banner__label--identity {
+		left: 0.4%;
+	}
+
+	.dnesa-banner__label--creativity {
+		left: 62.8%;
+	}
+
+	.dnesa-banner__label--story {
+		left: 17.9%;
+	}
+
+	.dnesa-banner__label--vision {
+		right: 0%;
+	}
+
+	/* Scoped styling for SplitText runtime wrappers */
+	.dnesa-banner :global(.dnesa-char),
+	.dnesa-banner :global(.dnesa-word) {
+		display: inline-block;
+	}
+
+	.dnesa-banner :global(.dnesa-char-mask),
+	.dnesa-banner :global(.dnesa-word-mask) {
+		display: inline-block;
+		vertical-align: bottom;
+	}
+
+	/* Reduced Motion: immediately show static, readable brand statement */
+	@media (prefers-reduced-motion: reduce) {
+		.dnesa-banner__scene {
+			opacity: 0;
+			visibility: hidden;
+		}
+
+		.dnesa-banner__scene--outro {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+		}
+	}
+</style>
+
+<script>
+	import type { gsap as GsapType } from 'gsap';
+	import type { SplitText as SplitTextType } from 'gsap/SplitText';
+
+	type BannerController = {
+		timeline: gsap.core.Timeline | null;
+		cleanup: () => void;
+	};
+
+	const controllers = new WeakMap<HTMLElement, BannerController>();
+
+	function mountBanner(root: HTMLElement): void {
+		const existing = controllers.get(root);
+		if (existing) {
+			existing.cleanup();
+			controllers.delete(root);
+		}
+
+		const stage = root.querySelector<HTMLElement>('[data-banner-stage]');
+		if (!stage) return;
+
+		const scenes = {
+			welcome: stage.querySelector<HTMLElement>('[data-scene="welcome"]'),
+			dnesa: stage.querySelector<HTMLElement>('[data-scene="dnesa"]'),
+			where: stage.querySelector<HTMLElement>('[data-scene="where"]'),
+			wecreate: stage.querySelector<HTMLElement>('[data-scene="wecreate"]'),
+			explore: stage.querySelector<HTMLElement>('[data-scene="explore"]'),
+			madebyus: stage.querySelector<HTMLElement>('[data-scene="madebyus"]'),
+			logo: stage.querySelector<HTMLElement>('[data-scene="logo"]'),
+			outro: stage.querySelector<HTMLElement>('[data-scene="outro"]'),
+		};
+
+		const els = {
+			s1Text: stage.querySelector<HTMLElement>('[data-s1-text]'),
+			s2Text: stage.querySelector<HTMLElement>('[data-s2-text]'),
+			s2Spark: stage.querySelector<HTMLElement>('[data-s2-spark]'),
+			s3Text: stage.querySelector<HTMLElement>('[data-s3-text]'),
+			s4Text: stage.querySelector<HTMLElement>('[data-s4-text]'),
+			s5Text: stage.querySelector<HTMLElement>('[data-s5-text]'),
+			s6Text: stage.querySelector<HTMLElement>('[data-s6-text]'),
+			s7Badge: stage.querySelector<HTMLElement>('[data-s7-badge]'),
+			s7Ring: stage.querySelector<HTMLElement>('[data-s7-ring]'),
+			s7Inner: stage.querySelector<HTMLElement>('[data-s7-inner]'),
+			s7Word1: stage.querySelector<HTMLElement>('[data-s7-word="1"]'),
+			s7Word2: stage.querySelector<HTMLElement>('[data-s7-word="2"]'),
+			s8Headline: stage.querySelector<HTMLElement>('[data-s8-headline]'),
+			s8Identity: stage.querySelector<HTMLElement>('[data-s8-label="identity"]'),
+			s8Story: stage.querySelector<HTMLElement>('[data-s8-label="story"]'),
+			s8Creativity: stage.querySelector<HTMLElement>('[data-s8-label="creativity"]'),
+			s8Vision: stage.querySelector<HTMLElement>('[data-s8-label="vision"]'),
+		};
+
+		const allScenes = Object.values(scenes).filter((el): el is HTMLElement => Boolean(el));
+		let activeTimeline: gsap.core.Timeline | null = null;
+		let mm: gsap.MatchMedia | null = null;
+		let isInViewport = false;
+		let hasBooted = false;
+		let isDestroyed = false;
+
+		const setActiveScene = (activeEl: HTMLElement | null) => {
+			for (const sc of allScenes) {
+				sc.dataset.active = sc === activeEl ? 'true' : 'false';
+			}
+		};
+
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			if (scenes.outro) {
+				setActiveScene(scenes.outro);
+			}
+			root.dataset.bannerReady = 'reduced';
+			controllers.set(root, {
+				timeline: null,
+				cleanup: () => {
+					isDestroyed = true;
+				},
+			});
+			return;
+		}
+
+		const syncPlayback = () => {
+			if (!activeTimeline) return;
+			const shouldPlay = isInViewport && !document.hidden;
+			if (shouldPlay) {
+				activeTimeline.play();
+			} else {
+				activeTimeline.pause();
+			}
+		};
+
+		const bootAnimation = async () => {
+			if (hasBooted || isDestroyed) return;
+			hasBooted = true;
+
+			const [{ gsap }, { SplitText }] = await Promise.all([
+				import('gsap') as Promise<{ gsap: typeof GsapType }>,
+				import('gsap/SplitText') as Promise<{ SplitText: typeof SplitTextType }>,
+			]);
+
+			if (isDestroyed) return;
+			gsap.registerPlugin(SplitText);
+
+			const fontReady =
+				'fonts' in document && document.fonts?.load
+					? Promise.race([
+							document.fonts.load('900 48px MontserratBlackMotion').then(() => document.fonts.ready),
+							new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+						])
+					: Promise.resolve();
+
+			await fontReady;
+			if (isDestroyed) return;
+
+			mm = gsap.matchMedia(root);
+
+			mm.add(
+				{
+					reduceMotion: '(prefers-reduced-motion: reduce)',
+					allowMotion: '(prefers-reduced-motion: no-preference)',
+				},
+				(context) => {
+					const { reduceMotion } = context.conditions ?? {};
+
+					if (reduceMotion) {
+						activeTimeline = null;
+						gsap.set(allScenes, { autoAlpha: 0 });
+						if (scenes.outro) {
+							gsap.set(scenes.outro, { autoAlpha: 1 });
+							setActiveScene(scenes.outro);
+						}
+						gsap.set(
+							[els.s8Headline, els.s8Identity, els.s8Story, els.s8Creativity, els.s8Vision],
+							{ opacity: 1, clearProps: 'transform' }
+						);
+						root.dataset.bannerReady = 'reduced';
+						return;
+					}
+
+					const splits: SplitTextType[] = [];
+					const createSplit = (
+						target: HTMLElement | null,
+						vars: Parameters<typeof SplitTextType.create>[1]
+					): SplitTextType | null => {
+						if (!target) return null;
+						const instance = SplitText.create(target, vars);
+						splits.push(instance);
+						return instance;
+					};
+
+					const s1Split = createSplit(els.s1Text, {
+						type: 'chars',
+						charsClass: 'dnesa-char',
+						aria: 'auto',
+					});
+					const s3Split = createSplit(els.s3Text, {
+						type: 'words,chars',
+						wordsClass: 'dnesa-word',
+						charsClass: 'dnesa-char',
+						aria: 'auto',
+					});
+					const s4Split = createSplit(els.s4Text, {
+						type: 'words,chars',
+						mask: 'chars',
+						wordsClass: 'dnesa-word',
+						charsClass: 'dnesa-char',
+						aria: 'auto',
+					});
+					const s5Split = createSplit(els.s5Text, {
+						type: 'words,chars',
+						wordsClass: 'dnesa-word',
+						charsClass: 'dnesa-char',
+						aria: 'auto',
+					});
+					const s6Split = createSplit(els.s6Text, {
+						type: 'words',
+						mask: 'words',
+						wordsClass: 'dnesa-word',
+						aria: 'auto',
+					});
+
+					gsap.set(allScenes, { autoAlpha: 0 });
+
+					const masterTimeline = gsap.timeline({
+						repeat: -1,
+						repeatDelay: 0,
+						defaults: { overwrite: 'auto' },
+					});
+
+					// 0. Lead-in blank breath (0.00s -> 0.45s)
+					masterTimeline.addLabel('intro', 0);
+
+					// 1. WELCOME! (0.45s -> 3.35s | ref 1.30s -> 4.20s)
+					const t1 = 0.45;
+					masterTimeline.addLabel('scene-01-welcome', t1);
+					if (scenes.welcome && s1Split) {
+						masterTimeline
+							.set(s1Split.chars, { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, t1)
+							.set(scenes.welcome, { autoAlpha: 1 }, t1)
+							.call(setActiveScene, [scenes.welcome], t1)
+							.to(
+								s1Split.chars,
+								{
+									scale: 1,
+									opacity: 1,
+									duration: 0.3,
+									stagger: 0.068,
+									ease: 'back.out(2.2)',
+								},
+								t1
+							)
+							.to(
+								s1Split.chars,
+								{
+									opacity: 0,
+									duration: 0.17,
+									stagger: 0.025,
+									ease: 'power1.in',
+								},
+								t1 + 2.55
+							)
+							.set(scenes.welcome, { autoAlpha: 0 }, t1 + 2.9);
+					}
+
+					// 2. D`NESA PRODUCTION + Spark (3.95s -> 6.88s | ref 4.80s -> 7.73s)
+					const t2 = 3.95;
+					masterTimeline.addLabel('scene-02-dnesa', t2);
+					if (scenes.dnesa && els.s2Text && els.s2Spark) {
+						masterTimeline
+							.set(scenes.dnesa, { autoAlpha: 1 }, t2)
+							.call(setActiveScene, [scenes.dnesa], t2)
+							.set(els.s2Text, { scale: 4, opacity: 0, transformOrigin: '50% 50%' }, t2)
+							.set(els.s2Spark, { opacity: 0, scale: 0.94 }, t2)
+							.to(els.s2Text, { opacity: 1, duration: 0.17, ease: 'power1.out' }, t2)
+							.to(els.s2Text, { scale: 1, duration: 0.35, ease: 'power2.in' }, t2 + 0.15)
+							.to(els.s2Spark, { opacity: 1, duration: 0.35, ease: 'power1.out' }, t2 + 0.55)
+							.to(els.s2Spark, { scale: 1.05, duration: 1.9, ease: 'none' }, t2 + 0.55)
+							.to(els.s2Text, { opacity: 0, duration: 0.33, ease: 'power1.inOut' }, t2 + 2.47)
+							.to(els.s2Spark, { opacity: 0, duration: 0.25, ease: 'power1.inOut' }, t2 + 2.68)
+							.set(scenes.dnesa, { autoAlpha: 0 }, t2 + 2.93);
+					}
+
+					// 3. WHERE DKV IDEAS COME ALIVE (7.20s -> 11.25s | ref 8.05s -> 12.10s)
+					const t3 = 7.2;
+					masterTimeline.addLabel('scene-03-where', t3);
+					if (scenes.where && s3Split) {
+						masterTimeline
+							.set(s3Split.chars, { yPercent: 68, opacity: 0 }, t3)
+							.set(scenes.where, { autoAlpha: 1 }, t3)
+							.call(setActiveScene, [scenes.where], t3)
+							.to(
+								s3Split.chars,
+								{
+									yPercent: 0,
+									opacity: 1,
+									duration: 0.34,
+									stagger: 0.078,
+									ease: 'power2.out',
+								},
+								t3
+							)
+							.to(
+								s3Split.chars,
+								{
+									yPercent: -68,
+									opacity: 0,
+									duration: 0.16,
+									stagger: 0.014,
+									ease: 'power2.in',
+								},
+								t3 + 3.58
+							)
+							.set(scenes.where, { autoAlpha: 0 }, t3 + 4.05);
+					}
+
+					// 4. WE CREATE, WE DESIGN, WE PRODUCE (11.58s -> 15.58s | ref 12.43s -> 16.43s)
+					const t4 = 11.58;
+					masterTimeline.addLabel('scene-04-wecreate', t4);
+					if (scenes.wecreate && s4Split) {
+						masterTimeline
+							.set(scenes.wecreate, { autoAlpha: 1 }, t4)
+							.call(setActiveScene, [scenes.wecreate], t4)
+							.set(s4Split.chars, { yPercent: -118, opacity: 1 }, t4);
+
+						const rollEnter = gsap.timeline();
+						s4Split.chars.forEach((char, idx) => {
+							const offset = idx * 0.06;
+							rollEnter
+								.fromTo(
+									char,
+									{ yPercent: -118 },
+									{ yPercent: 118, duration: 0.16, ease: 'none', immediateRender: false },
+									offset
+								)
+								.set(char, { yPercent: -118 }, offset + 0.16)
+								.to(char, { yPercent: 0, duration: 0.17, ease: 'power2.out' }, offset + 0.16);
+						});
+
+						masterTimeline
+							.add(rollEnter, t4)
+							.to(
+								s4Split.chars,
+								{
+									yPercent: 120,
+									duration: 0.16,
+									stagger: 0.0115,
+									ease: 'power2.in',
+								},
+								t4 + 3.52
+							)
+							.set(scenes.wecreate, { autoAlpha: 0 }, t4 + 4.0);
+					}
+
+					// 5. EXPLORE OUR CREATIONS (15.98s -> 19.98s | ref 16.83s -> 20.83s)
+					const t5 = 15.98;
+					masterTimeline.addLabel('scene-05-explore', t5);
+					if (scenes.explore && s5Split) {
+						masterTimeline
+							.set(s5Split.chars, { yPercent: -48, opacity: 0, rotation: 0 }, t5)
+							.set(scenes.explore, { autoAlpha: 1 }, t5)
+							.call(setActiveScene, [scenes.explore], t5)
+							.to(
+								s5Split.chars,
+								{
+									yPercent: 0,
+									opacity: 1,
+									duration: 0.32,
+									stagger: 0.066,
+									ease: 'back.out(1.8)',
+								},
+								t5
+							)
+							.to(
+								s5Split.chars,
+								{
+									opacity: 0,
+									rotation: -8,
+									transformOrigin: '50% 60%',
+									duration: 0.18,
+									stagger: 0.014,
+									ease: 'power1.in',
+								},
+								t5 + 3.55
+							)
+							.set(scenes.explore, { autoAlpha: 0 }, t5 + 4.0);
+					}
+
+					// 6. MADE BY US, FOR YOU (20.65s -> 24.58s | ref 21.50s -> 25.43s)
+					const t6 = 20.65;
+					masterTimeline.addLabel('scene-06-madebyus', t6);
+					if (scenes.madebyus && s6Split) {
+						masterTimeline
+							.set(s6Split.words, { yPercent: 118, opacity: 1 }, t6)
+							.set(scenes.madebyus, { autoAlpha: 1 }, t6)
+							.call(setActiveScene, [scenes.madebyus], t6)
+							.to(
+								s6Split.words,
+								{
+									yPercent: 0,
+									duration: 0.24,
+									stagger: 0.14,
+									ease: 'power2.out',
+								},
+								t6
+							)
+							.to(
+								s6Split.words,
+								{
+									yPercent: -118,
+									duration: 0.18,
+									stagger: 0.07,
+									ease: 'power2.in',
+								},
+								t6 + 3.47
+							)
+							.set(scenes.madebyus, { autoAlpha: 0 }, t6 + 3.93);
+					}
+
+					// 7. Emblem + D`nesa Production (25.05s -> 28.32s | ref 25.90s -> 29.17s)
+					const t7 = 25.05;
+					masterTimeline.addLabel('scene-07-logo', t7);
+					if (
+						scenes.logo &&
+						els.s7Badge &&
+						els.s7Ring &&
+						els.s7Inner &&
+						els.s7Word1 &&
+						els.s7Word2
+					) {
+						masterTimeline
+							.set(scenes.logo, { autoAlpha: 1 }, t7)
+							.call(setActiveScene, [scenes.logo], t7)
+							.set(els.s7Badge, { x: 0, y: 0 }, t7)
+							.set(els.s7Ring, { scale: 0 }, t7)
+							.set(els.s7Inner, { scale: 0 }, t7)
+							.set([els.s7Word1, els.s7Word2], { yPercent: 120 }, t7)
+							.to(els.s7Ring, { scale: 1, duration: 1.05, ease: 'back.out(1.7)' }, t7)
+							.to(els.s7Inner, { scale: 1, duration: 0.6, ease: 'back.out(1.6)' }, t7 + 0.25)
+							.to(els.s7Badge, { x: '-27.24cqw', duration: 0.62, ease: 'power3.out' }, t7 + 0.93)
+							.to(els.s7Word1, { yPercent: 0, duration: 0.24, ease: 'power2.out' }, t7 + 1.24)
+							.to(els.s7Word2, { yPercent: 0, duration: 0.25, ease: 'power2.out' }, t7 + 1.33)
+							.set(scenes.logo, { autoAlpha: 0 }, t7 + 3.27);
+					}
+
+					// 8. Outro: FROM IDEAS TO REAL CREATIONS + 4 Labels (28.75s -> 37.45s)
+					const t8 = 28.75;
+					masterTimeline.addLabel('scene-08-outro', t8);
+					const s8All = [
+						els.s8Headline,
+						els.s8Identity,
+						els.s8Story,
+						els.s8Creativity,
+						els.s8Vision,
+					].filter((el): el is HTMLElement => Boolean(el));
+
+					if (scenes.outro && s8All.length === 5) {
+						masterTimeline
+							.set(scenes.outro, { autoAlpha: 1 }, t8)
+							.call(setActiveScene, [scenes.outro], t8)
+							.set(s8All, { opacity: 0 }, t8)
+							.to(els.s8Headline, { opacity: 1, duration: 1.7, ease: 'power1.inOut' }, t8)
+							.to(els.s8Identity, { opacity: 1, duration: 0.75, ease: 'power1.inOut' }, t8 + 1.65)
+							.to(els.s8Story, { opacity: 1, duration: 0.75, ease: 'power1.inOut' }, t8 + 2.65)
+							.to(els.s8Creativity, { opacity: 1, duration: 0.75, ease: 'power1.inOut' }, t8 + 3.65)
+							.to(els.s8Vision, { opacity: 1, duration: 0.75, ease: 'power1.inOut' }, t8 + 4.8)
+							.to(s8All, { opacity: 0, duration: 1.7, ease: 'power1.inOut' }, t8 + 7.0)
+							.set(scenes.outro, { autoAlpha: 0 }, t8 + 8.7)
+							.call(setActiveScene, [null], t8 + 8.7);
+					}
+
+					// 9. Loop breathing tail -> 38.00s seamless loop
+					masterTimeline.addLabel('loop-end', 38.0).to({}, { duration: 0.55 }, 37.45);
+
+					activeTimeline = masterTimeline;
+					root.dataset.bannerReady = 'true';
+
+					(root as HTMLElement & { __dnesaBanner?: gsap.core.Timeline }).__dnesaBanner =
+						masterTimeline;
+
+					syncPlayback();
+
+					return () => {
+						activeTimeline = null;
+						delete (root as HTMLElement & { __dnesaBanner?: gsap.core.Timeline }).__dnesaBanner;
+						splits.forEach((s) => s.revert());
+					};
+				}
+			);
+		};
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.target === root) {
+						isInViewport = entry.isIntersecting;
+						if (entry.isIntersecting && !hasBooted) {
+							void bootAnimation();
+						}
+						syncPlayback();
+					}
+				}
+			},
+			{ rootMargin: '200px 0px', threshold: 0.01 }
+		);
+		observer.observe(root);
+
+		const onVisibilityChange = () => syncPlayback();
+		document.addEventListener('visibilitychange', onVisibilityChange);
+
+		controllers.set(root, {
+			get timeline() {
+				return activeTimeline;
+			},
+			cleanup: () => {
+				isDestroyed = true;
+				observer.disconnect();
+				document.removeEventListener('visibilitychange', onVisibilityChange);
+				mm?.revert();
+			},
+		});
+	}
+
+	function initAllBanners(): void {
+		document.querySelectorAll<HTMLElement>('[data-dnesa-banner]').forEach(mountBanner);
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initAllBanners, { once: true });
+	} else {
+		initAllBanners();
+	}
+
+	document.addEventListener('astro:page-load', initAllBanners);
+	document.addEventListener('astro:before-swap', () => {
+		document.querySelectorAll<HTMLElement>('[data-dnesa-banner]').forEach((el) => {
+			const ctrl = controllers.get(el);
+			if (ctrl) {
+				ctrl.cleanup();
+				controllers.delete(el);
+			}
+		});
+	});
+</script>
