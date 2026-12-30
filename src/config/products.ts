@@ -94,7 +94,7 @@ export const productList: ProductConfigItem[] = [
 			'Ganci kaca akrilik bening dengan cetak custom foto atau desain pilihanmu.',
 		description:
 			'Gantungan kunci kaca akrilik bening berkualitas dengan hasil cetak tajam dua sisi yang tahan lama. Kamu bisa mencetak foto pribadi, ilustrasi karakter, logo kelas, maupun desain custom sesuai keinginanmu. Cocok untuk aksesori tas, kunci motor, maupun souvenir acara sekolah.',
-		images: ['Ganci Akrilik.webp', 'Ganci-Sub 1.webp', 'Ganci-Sub 2.webp'],
+		images: ['ganci/Ganci Akrilik.webp', 'ganci/Ganci-Sub 1.webp', 'ganci/Ganci-Sub 2.webp'],
 		variants: ['Bulat', 'Lonjong', 'Kotak'],
 		shopeeUrl: 'https://id.shp.ee/zo3mkVKZ',
 	},
@@ -106,7 +106,7 @@ export const productList: ProductConfigItem[] = [
 			'Mug keramik putih berkualitas tinggi dengan cetak full color desain DKV.',
 		description:
 			'Bawa pulang mug keramik putih kece ini biar vibes ngopi atau ngeteh kamu makin asik! Pilihan gambarnya lengkap mulai dari karakter lucu, ilustrasi estetik, sampai tulisan-tulisan keren dengan hasil cetak yang super tajam dan terang. Pas banget buat dipakai sendiri, nemenin me time, atau dijadiin kado lowkey yang manis buat orang tersayang!',
-		images: ['Mug.webp', 'Mug-Sub 1.webp', 'Mug-Sub 2.webp'],
+		images: ['mug/Mug.webp', 'mug/Mug-Sub 1.webp', 'mug/Mug-Sub 2.webp'],
 		shopeeUrl: 'https://id.shp.ee/Y1V5XZcK',
 	},
 	{
@@ -116,20 +116,8 @@ export const productList: ProductConfigItem[] = [
 		shortDescription: 'Keychain tebal dan stylish untuk menemani aktivitas harianmu.',
 		description:
 			'Keychain berbahan tali webbing tebal yang kuat, ringan, dan nyaman digenggam dengan jahitan rapi serta ring gantungan kokoh. Tersedia pilihan kombinasi warna dan cetak nama custom sesuai permintaan, pas untuk gantungan kunci motor, tempat pensil, atau ritsleting tas.',
-		images: ['Keychain.webp', 'Keychain-Sub 1.webp', 'Keychain-Sub 2.webp', 'Keychain-Sub 3.webp'],
+		images: ['keychain/Keychain.webp', 'keychain/Keychain-Sub 1.webp', 'keychain/Keychain-Sub 2.webp', 'keychain/Keychain-Sub 3.webp'],
 		shopeeUrl: 'https://id.shp.ee/w12LFoyR',
-	},
-	{
-		slug: 'card-holder',
-		name: 'ID Card Holder',
-		price: 15000,
-		shortDescription:
-			'ID card holder dengan ring gantungan kuat dan cetak desain custom menarik.',
-		description:
-			'ID Card Holder praktis dengan material kokoh dan ring gantungan kuat untuk kartu pelajar, kartu akses, maupun e-money. Dilengkapi cetak desain custom full color dengan tampilan estetik khas DKV Dnesabo Production sehingga kartu tetap aman dan tampil beda.',
-		images: ['Card Holder.jpg'],
-		variants: ['Foto Pribadi', 'Tanpa Foto Pribadi'],
-		shopeeUrl: 'https://id.shp.ee/TJF5LAto',
 	},
 	{
 		slug: 'stiker-a4',
@@ -139,7 +127,8 @@ export const productList: ProductConfigItem[] = [
 			'Paket stiker vinyl anti air die-cut hasil karya siswa DKV Dnesabo Production.',
 		description:
 			'Lembar stiker ukuran A4 berbahan vinyl berkualitas tinggi yang tahan air, daya rekat kuat, dan dicetak dengan warna tajam. Cocok ditempel di laptop, helm, botol minum, buku catatan, hingga casing ponsel tanpa mudah sobek atau luntur.',
-		images: ['Stiker A4.webp', 'Stiker-Sub 1.webp', 'Stiker-Sub 2.webp'],
+		images: ['sticker/Stiker A4.webp', 'sticker/Stiker-Sub 1.webp', 'sticker/Stiker-Sub 2.webp', 'sticker/Stiker-Sub 3.webp'],
+		variants: ['Die cut', 'Kiss cut'],
 		shopeeUrl: 'https://id.shp.ee/1xD3WStV',
 	},
 

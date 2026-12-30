@@ -99,6 +99,14 @@ export const podcastList: PodcastConfigItem[] = [
 		youtubeUrl: 'https://www.youtube.com/embed/fL91hU2ScZ0?si=xtjpeq7lbT0UzwOy',
 		topicTag: 'OSIS NESABO',
 	},
+	{
+		title: 'Sesusah apa sih menyanyi??',
+		guest: 'Bersama Penyanyi Solo NESABO',
+		summary:
+			'Penasaran bagaimana perjalanan menjadi penyanyi solo? Yuk, simak obrolan seru kami di DNESABO PODCAST!',
+		youtubeUrl: 'https://www.youtube.com/embed/SPFFWcfluZw?si=tWAgS_ueuSCip3jK',
+		topicTag: 'Penyanyi NESABO',
+	},
 
 	/*
 	 * ------------------------------------------------------------------------
